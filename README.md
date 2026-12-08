@@ -2,19 +2,20 @@
 
 **ForkCaster is an NYC dining agent that finds a place that works for everyone at the table (a rebuild of my Project 1 chatbot).** ForkCaster coordinates saved diner profiles, asks clarifying questions when requests are ambiguous, and learns from ratings and feedback across sessions. Before making recommendations, it verifies its shortlist against restaurant health inspections, operating hours, and restaurants' own websites to deliver personalized, well-informed dining suggestions.
 
+**Link:** https://forkcaster-v2-708411086094.europe-west1.run.app/
+**Video Demo:** 
+
 ## Project description
 
 **Who it is for.** Anyone who loves sharing a meal but feels overwhelmed by New York's endless restaurant options and wants to find a spot that fits everyone at the table. You build a profile for yourself and for the friends you eat with (likes, dietary needs, vibe). Your ratings and feedback are saved across sessions, so later recommendations fit your group better.
 
 **What it reads and writes.** Three read-only SQLite files built from OpenStreetMap, NYC restaurant inspection results and NYC outdoor dining records, plus restaurants' own websites. It writes only your profiles, ratings and memory notes.
 
-**Deployed agent:** `TODO: paste the Cloud Run URL here` (Google Cloud Run, service `forkcaster-v2`)
-
 ---
 
 ## Tasks: three things for the grader to try
 
-Start on the home page. Under **Who are you?** click **This is me** on a saved demo profile, then click **Start planning**. Leave **Who's joining you?** unticked for now. You can add a saved profile to your table at any time, either by ticking them under **Who's joining you?** or by typing it, for example `I'm dining with Jude`.
+Start on the home page. Under **Who are you?** click **This is me** on a saved demo profile, or build out your own profile, then click **Start planning**. Leave **Who's joining you?** unticked for now. You can add a saved profile to your table at any time, either by ticking them under **Who's joining you?** or by typing it, for example `I'm dining with Jude`.
 
 ### Task 1: Plan a dinner, add a dining companion, then rate a place
 
@@ -51,7 +52,7 @@ message ─► memory retrieval ─► gatekeeper (router)
    plan:   candidates from offline OSM index
            ├─► phase 1: up to 3 scouts in parallel (logistics, atmosphere, food), each loads the skills for its job and runs their scripts
            ├─► code ranks ─► website reading (code, cached)
-           ├─► phase 2: the scouts with something to look for read the sites in parallel (atmosphere always, food for dietary needs, logistics for groups of 4+)
+           ├─► phase 2: the scouts with something to look for reads the sites in parallel (atmosphere always, food for dietary needs, logistics for groups of 4+)
            ├─► critic re-checks every pick against raw data
            ├─► writer (one reason per place) ─► reviewer (may request one rewrite)
            └─► deterministic guards, then the answer is composed from data

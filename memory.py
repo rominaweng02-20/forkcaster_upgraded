@@ -26,6 +26,33 @@ def get_connection():
     return conn
 
 
+# Starting profiles for a fresh deploy (Cloud Run starts with an empty disk): a copy of the demo database is bundled with the
+# app and loaded once, only when no profile exists yet. Anything already saved is never touched.
+SEED_DB = Path(__file__).resolve().parent / "seed" / "profiles_seed.sqlite"
+
+
+def seed_profiles(seed_path=None) -> int:
+    """Load the bundled profiles, ratings and feedback into an empty database. Returns how many profiles were added."""
+    src = Path(seed_path or SEED_DB)
+    if not src.is_file():
+        return 0
+    with get_connection() as conn:
+        if conn.execute("SELECT COUNT(*) FROM profiles").fetchone()[0]:
+            return 0
+        conn.execute("ATTACH DATABASE ? AS seed", (str(src),))
+        try:
+            for table in ("profiles", "feedback", "ratings"):
+                have = {row[1] for row in conn.execute(f"PRAGMA main.table_info({table})")}
+                theirs = {row[1] for row in conn.execute(f"PRAGMA seed.table_info({table})")}
+                cols = ", ".join(c for c in (row[1] for row in conn.execute(f"PRAGMA main.table_info({table})")) if c in have & theirs)
+                if cols:
+                    conn.execute(f"INSERT OR IGNORE INTO main.{table} ({cols}) SELECT {cols} FROM seed.{table}")
+            conn.commit()
+        finally:
+            conn.execute("DETACH DATABASE seed")
+        return conn.execute("SELECT COUNT(*) FROM profiles").fetchone()[0]
+
+
 def init_db():
     """Create the database tables if they don't already exist."""
     with get_connection() as conn:

@@ -100,3 +100,26 @@ def test_asking_to_add_someone_with_no_profile_returns_a_create_offer_without_pl
     out = client.post("/plan", json={"message": "can you add sam to my dinner plan", "profile_ids": [pid]}).json()
     assert out["status"] == "unknown_profile" and out["new_profile_names"] == ["Sam"] and "not an existing profile" in out["response"]
     assert out["tool_calls"] == [] and out["usage"] == {}
+
+
+def test_bundled_profiles_load_once_into_an_empty_database_and_never_overwrite(store, tmp_path, monkeypatch):
+    import shutil
+    pid = make(store)
+    store.add_feedback(pid, "Cafe Mud", "positive", "good for groups")
+    seed = tmp_path / "seed.sqlite"
+    shutil.copy(memory.DB_PATH, seed)
+    monkeypatch.setattr(memory, "DB_PATH", tmp_path / "fresh.db")                  # a fresh Cloud Run disk
+    store.init_db()
+    assert store.list_profiles() == []
+    assert store.seed_profiles(seed) == 1
+    assert store.get_profile(pid)["name"] == "Romina" and store.get_profile(pid)["profile_id"] == pid
+    assert store.seed_profiles(seed) == 0                                          # not empty any more: nothing is added
+    store.update_profile(pid, "Edited", ["Thai"], "Any", [], "Any", [])
+    store.seed_profiles(seed)
+    assert store.get_profile(pid)["name"] == "Edited"                              # and nothing is overwritten
+    assert store.seed_profiles(tmp_path / "missing.sqlite") == 0
+
+
+def test_the_app_loads_the_bundled_profiles_at_startup():
+    source = open("app.py", encoding="utf-8").read()
+    assert "seed_profiles()" in source[source.index("def startup"):source.index("class ProfileCreate")]

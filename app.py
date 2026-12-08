@@ -21,6 +21,7 @@ from planner import ParsedRequest, merge_group, plan as plan_group_meal, trace_f
 from fastapi import FastAPI, HTTPException
 from memory import (
     init_db,
+    seed_profiles,
     create_profile,
     update_profile,
     get_profile,
@@ -114,6 +115,7 @@ app = FastAPI()
 @app.on_event("startup")
 def startup():
     init_db()
+    seed_profiles()              # the bundled demo profiles, only when the database is empty
     memory_files.seed()          # demo memories for a fresh Cloud Run instance (never overwrites existing ones)
 
 
