@@ -1,0 +1,125 @@
+# What makes a place right for an occasion. Edit this file to change the ranking; no code needed.
+#
+# A criterion is a rule on one field of a place. A missing field means "unknown" (half credit),
+# never "no". Rule operators: eq, in, not_in, gte, lte. A value can be {ref: name} to use a
+# per-request value: party_size, max_walk_m, kinds (the occasion's list of kinds).
+
+defaults:
+  max_walk_m: 800
+
+criteria:
+  kind_fits:
+    meaning: Type of place suits the occasion
+    field: kind
+    in: {ref: kinds}
+  walkable:
+    meaning: Within walking distance (stricter when rainy)
+    field: distance_m
+    lte: {ref: max_walk_m}
+  wifi:
+    meaning: Has Wi-Fi
+    field: internet_access
+    in: [wlan, "yes", wired]
+  outdoor_seating:
+    meaning: Has outdoor seating
+    field: outdoor_seating
+    eq: "yes"
+  indoor:
+    meaning: Is an indoor venue (matters when rainy)
+    field: kind
+    not_in: [park, garden]
+  wheelchair:
+    meaning: Wheelchair accessible
+    field: wheelchair
+    eq: "yes"
+  large_party:
+    meaning: Capacity fits the group (rarely tagged, so often unknown)
+    field: capacity
+    gte: {ref: party_size}
+  reservations:
+    meaning: Takes reservations (important for celebrations)
+    field: reservation
+    in: ["yes", required, recommended]
+
+# Applied in order after the occasions are merged (the stronger weight wins when occasions overlap).
+# when: party_size_gte, duration_hours_gte, rainy, has_criterion (all must hold).
+# do: add (+weight), set_min (raise to at least), remove, set (override a default).
+adjustments:
+  - when: {party_size_gte: 5}
+    do: {set_min: {large_party: 4}}
+  - when: {duration_hours_gte: 1.5, has_criterion: wifi}
+    do: {add: {wifi: 1}}
+  - when: {rainy: true}
+    do:
+      remove: [outdoor_seating]
+      set_min: {indoor: 3}
+      set: {max_walk_m: 500}
+
+occasions:
+  date_night:
+    criteria: {kind_fits: 4, walkable: 2, outdoor_seating: 2}
+    kinds: [cafe, bar, pub, restaurant, ice_cream]
+    categories: [cafe, bar, dessert_shop]
+  work_session:
+    criteria: {wifi: 4, kind_fits: 3, walkable: 1}
+    kinds: [cafe, library, coworking]
+    categories: [cafe, work_spot]
+  group_meal:
+    criteria: {large_party: 4, kind_fits: 3, wheelchair: 1, walkable: 1}
+    kinds: [restaurant, pub, bar, fast_food]
+    categories: [restaurant, bar]
+  rainy_day:
+    implies_rainy: true
+    criteria: {indoor: 4, walkable: 3, kind_fits: 1}
+    kinds: [cafe, library, restaurant, bakery, cinema, books]
+    categories: [cafe, work_spot, bakery]
+  family:
+    criteria: {kind_fits: 3, walkable: 2, wheelchair: 2, outdoor_seating: 1}
+    kinds: [restaurant, ice_cream, cafe, park]
+    categories: [restaurant, dessert_shop, park]
+  anniversary:
+    criteria: {kind_fits: 4, reservations: 3, outdoor_seating: 1, walkable: 1}
+    kinds: [restaurant, bar, cafe]
+    categories: [restaurant, bar, dessert_shop]
+  birthday:
+    criteria: {kind_fits: 3, reservations: 2, large_party: 3, wheelchair: 1, walkable: 1}
+    kinds: [restaurant, pub, bar, ice_cream]
+    categories: [restaurant, bar, bakery, dessert_shop]
+  milestone:
+    criteria: {kind_fits: 3, reservations: 3, large_party: 3, wheelchair: 1}
+    kinds: [restaurant, bar, pub]
+    categories: [restaurant, bar]
+
+# What kind of meal it is decides WHICH places are searched and what counts as the right kind of place.
+# A meal overrides the categories and kinds of the occasion (the occasion still sets the other criteria:
+# walkable, outdoor seating, large parties...). "dinner" means restaurants, never ice cream shops.
+meals:
+  breakfast: {categories: [cafe, bakery, restaurant], kinds: [cafe, bakery, restaurant]}
+  brunch:    {categories: [restaurant, cafe],         kinds: [restaurant, cafe]}
+  lunch:     {categories: [restaurant, cafe, fast_food], kinds: [restaurant, cafe, fast_food]}
+  dinner:    {categories: [restaurant],               kinds: [restaurant]}
+  drinks:    {categories: [bar],                      kinds: [bar, pub]}
+  coffee:    {categories: [cafe, bakery],             kinds: [cafe, bakery]}
+  dessert:   {categories: [dessert_shop, bakery, cafe], kinds: [ice_cream, bakery, pastry, confectionery, cafe]}
+
+# Cuisine name -> OpenStreetMap cuisine values that count as that cuisine.
+cuisines:
+  italian: [italian, pizza, pasta]
+  pizza: [pizza]
+  chinese: [chinese, dim_sum, noodle]
+  japanese: [japanese, sushi, ramen]
+  sushi: [sushi]
+  ramen: [ramen]
+  korean: [korean]
+  thai: [thai]
+  vietnamese: [vietnamese, pho]
+  indian: [indian]
+  mexican: [mexican, tacos]
+  mediterranean: [mediterranean, greek, turkish, lebanese]
+  american: [american, burger, steak_house]
+  burger: [burger]
+  french: [french]
+  seafood: [seafood, fish]
+  vegetarian: [vegetarian, vegan]
+  coffee: [coffee_shop, coffee]
+  bakery: [bakery, pastry, cake]

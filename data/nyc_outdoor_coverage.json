@@ -1,0 +1,21 @@
+{
+  "places": 18639,
+  "licensed_addresses": 2067,
+  "matched": 1513,
+  "matched_pct_of_licensed": 73.2,
+  "by_confidence": {
+    "high": 1503,
+    "medium": 10
+  },
+  "by_method": {
+    "address": 870,
+    "name+distance": 637,
+    "near+name": 6
+  },
+  "osm_tag_yes": 1137,
+  "licensed_matched": 1513,
+  "either_source": 2392,
+  "new_from_license": 1255,
+  "outdoor_pct_before": 6.1,
+  "outdoor_pct_after": 12.8
+}

@@ -1,7 +1,7 @@
 [project]
-name = "gemini-web-tool-calling"
+name = "forkcaster"
 version = "0.1.0"
-description = "qwen-tool-calling behind a web server: FastAPI + LiteLLM + Gemini, with tool calls shown in the UI"
+description = "ForkCaster: a team of specialist agents that plans a group dinner for NYC, with skills, memory and a critic"
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.109.0",
@@ -9,4 +9,15 @@ dependencies = [
     "litellm>=1.50",
     "google-cloud-aiplatform>=1.40.0",
     "requests>=2.31",
+    "pyyaml>=6.0.3",
+    "openai-agents[litellm]>=0.20.0",
+    "google-cloud-firestore>=2.34.1",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+[tool.pytest.ini_options]
+pythonpath = [".", "scripts"]
+testpaths = ["tests"]

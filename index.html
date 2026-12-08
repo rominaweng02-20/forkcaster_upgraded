@@ -1,243 +1,1873 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Find the Right Place for the Right Moment</title>
-        <style>
-            :root {
-            --bg: #eef4ff;
-            --card: #ffffff);
-            --ink: #12302d;
-            --muted: #5f7d79;
-            --line: #cfe6e2;
-            --accent: #0f766e;
-            --good: #15803d;
-            --bad: #b91c1c;
-            }
-	 *{ box-sizing: border-box; markgin: 0; padding:0}
-            body {
-            font-family: system-ui, sans-serif;
-            background: var(--bg));
-            color: var(--ink);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            padding: 1.5rem 1rem;
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForkCaster NYC | Find your next favorite place</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --bg: #FFF6E5;
+            --card: #ffffff;
+            --ink: #3B1F1A;
+            --muted: #7A4F45;
+            --line: #EBDDBF;
+            --accent: #D63A1F;
+            --accent-dark: #B5301A;
+            --soft: #FBF0DA;
+            --danger: #b91c1c;
         }
-	    #app { width: 100%;
-		 max-width: 860px;
-		 display: flex;
-		 flex-direction:column;
-		 gap: 1rem; }
-	    #header { 
-		padding: 1.5rem 1.5rem 1rem;
-		border-bottom: 1px solid var(--line); }
-	    #header h1 {
-		font-size:1.6rem;
-		margin-bottom: 0.5rem }
-	    #header h1 span {
-		color: var(--accent); }
-	    #header p {
-		color: var(--muted);
-		margin-top:  0.95rem;
-		line-height: 1.5;
-		max-width: 60ch }
 
-            #container {
-                width: 100%;
-                max-width: 900px;
-                display: flex;
-                flex-direction: column;
-		background: var(--card);
-                border: 1px solid var(--line);
-		border-radius: 12px;
-		align-self: flex-start;
-            }
-            #messages {
-                overflow-y: auto;
-                padding: 1.25rem;
-                display: flex;
-                flex-direction: column;
-                gap: 1rem;
-                min-height: 380px;
-                max-height: 65vh;
-            }
-            .msg {
-                line-height: 1.5;
-                max-width: 80%;
-		white-space: pre-wrap;
-            }
-            .msg.user {
-                align-self: flex-end;
-                text-align: right;
-		color: #fff;
-		background: var(--accent);
-		padding: 0.6rem 0.9rem;
-		border-radius: 14px 14px 2px 14px;
-            }
-	    .msg.assistant {
-		background: #f4efe8;
-		color: var(--ink);
-		padding: 0.6rem 0.9rem;
-		border-radius: 14px 14px 14px 2px;
-	    }
-	    .msg strong { color: var(--accent); }
-            .msg .role {
-                font-size: 0.75rem;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                color: var(--ink);
-                margin-bottom: 0.25rem;
-            }
-	    .msg.user .role { color: #fff; }
-            .msg.loading .content {
-                color: #999;
-		font-style: italic;
-            }
-            #input-area {
-                display: flex;
-                gap: 1rem;
-                padding: 1.5rem;
-                border-top: 1px solid var(--line);
-            }
-            #user-input {
-                flex: 1;
-                padding: 0.75rem 0;
-                border: none;
-                border-bottom: 1px solid var(--accent);
-                font-size: 1rem;
-                outline: none;
-            }
-            #user-input:focus {
-                border-bottom-color: var(--accent);
-            }
-            button {
-                padding: 0.75rem 1.5rem;
-                background: var(--accent);
-                color: #fff;
-                border: none;
-                font-size: 0.75rem;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                cursor: pointer;
-            }
-            .tool {
-                font-family: ui-monospace, monospace;
-                font-size: 0.75rem;
-                color: #555;
-                background: #f5f5f5;
-                border-left: 3px solid #f59e0b;
-                padding: 0.5rem 0.75rem;
-                margin: 0.25rem 0 0.75rem;
-                white-space: pre-wrap;
-                word-break: break-word;
-            }
-            .tool .label {
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                color: #b45309;
-            }
-            button:disabled {
-                opacity: 0.3;
-            }
-        </style>
-    </head>
-    <body>
-        <div id="container">
-	    <header>
-		<h1> Forkcast</span></h1>
-		<p> Overwhelmed with food choices around you? Tell me the occassion, your vibe, and preferred location, and I'll find you the perfect cafe, restaurant, bar or bakery for you. </p>
-	    </header>
+        * { box-sizing: border-box; }
 
-            <div id="messages"></div>
-            <div id="input-area">
-                <input
-                    type="text"
-                    id="user-input"
-                    placeholder="e.g. Closest coffee shops for studying near Columbia University"
-                    autocomplete="off"
-                />
-                <button id="send-btn">Send</button>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px 16px;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input, select, textarea { font: inherit; }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+            font-weight: 650;
+        }
+
+        button:hover { background: var(--accent-dark); }
+        button:disabled { opacity: .55; cursor: not-allowed; }
+        button.secondary { background: #E6F2DD; color: var(--ink); }
+        button.secondary:hover { background: #EBDDBF; }
+
+        #app {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        header { margin-bottom: 22px; }
+        header h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.04em; }
+        header h1 span { color: var(--accent); }
+        header h1 .nyc { margin-left: 8px; padding: 2px 9px; font-size: .78rem; font-weight: 800; letter-spacing: .08em; vertical-align: .55em; color: #2E4A27; background: #DCEBD2; border-radius: 999px; }
+        header p { margin: 0; max-width: 650px; color: var(--muted); line-height: 1.55; }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 8px 28px rgba(59, 31, 26, .04);
+        }
+
+        h2 { margin: 0 0 8px; font-size: 1.35rem; }
+        .subtext { margin: 0 0 20px; color: var(--muted); line-height: 1.5; }
+        .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 15px; }
+        .field.full { grid-column: 1 / -1; }
+        label { font-size: .9rem; font-weight: 650; }
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 11px 12px;
+            color: var(--ink);
+            background: white;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(214, 58, 31, .1);
+        }
+        textarea { min-height: 76px; resize: vertical; }
+        .hint { color: var(--muted); font-size: .8rem; font-weight: 400; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+        .divider { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+        .status { min-height: 22px; margin-top: 12px; color: var(--muted); font-size: .9rem; }
+        .status.error { color: var(--danger); }
+        .profile-summary {
+            margin: 14px 0 0;
+            padding: 13px 15px;
+            background: var(--soft);
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: .9rem;
+            line-height: 1.5;
+        }
+
+        #chat-screen { display: none; }
+        .chat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .chat-top p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+        #messages {
+            min-height: 360px;
+            max-height: 58vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 18px;
+            background: #FFFCF5;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+        .msg {
+            max-width: 84%;
+            padding: 11px 14px;
+            border-radius: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .msg.user {
+            align-self: flex-end;
+            color: white;
+            background: var(--accent);
+            border-bottom-right-radius: 3px;
+        }
+        .msg.assistant {
+            align-self: flex-start;
+            background: #FFF0CC;
+            border-bottom-left-radius: 3px;
+        }
+        .msg.loading { color: var(--muted); font-style: italic; }
+        .msg.rich { white-space: normal; }
+        .msg.rich p { margin: 0 0 8px; }
+        .msg.rich ul, .msg.rich ol { margin: 0 0 8px; padding-left: 20px; }
+        .msg.rich li { margin: 3px 0; }
+        .msg.rich > :last-child { margin-bottom: 0; }
+        .msg.rich .md-h { font-weight: 700; color: var(--accent-dark); margin: 10px 0 4px; }
+        .msg.rich .md-h:first-child { margin-top: 0; }
+        .trace-turn { margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+        .trace-turn h4 { margin: 0 0 8px; font-size: .92rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+        .trace-turn h4 .q { font-weight: 500; color: var(--muted); overflow-wrap: anywhere; }
+        .trace-turn .route { padding: 1px 9px; border-radius: 999px; background: #E6F2DD; font-size: .72rem; font-weight: 700; }
+        .fan { margin: 6px 0 10px; display: grid; gap: 8px; }
+        .fan-group { padding: 8px 10px; border-radius: 10px; background: var(--soft); }
+        .fan-group.par { background: #EEF7E8; border: 1px solid #E6D5B0; }
+        .fan-title { font-size: .76rem; font-weight: 700; color: var(--accent-dark); margin-bottom: 5px; }
+        .fan-row { display: grid; grid-template-columns: minmax(120px, 34%) 1fr 64px; gap: 8px; align-items: center; font-size: .8rem; padding: 2px 0; }
+        .fan-label { overflow-wrap: anywhere; line-height: 1.25; }
+        .fan-track { position: relative; height: 12px; background: #EFE3C8; border-radius: 6px; }
+        .fan-bar { position: absolute; top: 0; bottom: 0; min-width: 4px; border-radius: 6px; background: #6E9A5E; }
+        .fan-group.par .fan-bar { background: var(--accent); }
+        .fan-ms { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .fan-sum { font-size: .76rem; color: var(--muted); margin-top: 4px; }
+        .activity-feed { list-style: none; margin: 4px 0 8px; padding: 0; font-size: .84rem; line-height: 1.55; color: #5A3A33; }
+        .activity-feed li { padding: 3px 0; border-bottom: 1px dashed var(--line); }
+        .activity-feed li:last-child { border-bottom: 0; }
+        .activity-feed .agent { font-weight: 700; color: var(--accent-dark); }
+        .show-work { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+        .show-work summary { cursor: pointer; color: var(--accent-dark); font-size: .82rem; font-weight: 600; }
+        .work-detail { margin-top: 8px; padding: 6px 10px; background: #FFFCF5; border: 1px solid var(--line); border-radius: 8px; }
+        .work-call { padding: 8px 0; border-bottom: 1px solid var(--line); }
+        .work-call:last-child { border-bottom: 0; }
+        .work-call h5 { margin: 0 0 4px; font-size: .82rem; color: var(--accent-dark); }
+        .work-call strong { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+        .work-call pre { margin: 3px 0 8px; padding: 8px 10px; background: #F7EEDB; border-radius: 6px; font: .74rem ui-monospace, SFMono-Regular, Menlo, monospace;
+                         white-space: pre-wrap; overflow-wrap: anywhere; color: #4A2A24; max-height: 240px; overflow: auto; }
+        .trace-sub { margin: 10px 0 2px; font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+        #input-area { display: flex; gap: 10px; margin-top: 14px; }
+        #user-input { flex: 1; }
+        .empty-state { color: var(--muted); text-align: center; margin: auto; padding: 35px 10px; }
+
+        .rated-row { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border, #ddd); }
+        .rated-row span { flex: 1; }
+        .rated-row button { padding: 4px 9px; font-size: .8rem; }
+        .feedback-panel {
+            align-self: flex-start;
+            width: min(100%, 560px);
+            padding: 13px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: white;
+        }
+        .feedback-panel h3 { margin: 0 0 9px; font-size: .98rem; }
+        .feedback-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .feedback-panel .field { margin-bottom: 10px; }
+        .feedback-panel input, .feedback-panel select, .feedback-panel textarea {
+            padding: 9px 10px;
+        }
+        .feedback-panel textarea { min-height: 58px; }
+        .feedback-panel .status { margin-top: 7px; }
+        .feedback-panel button { padding: 9px 13px; }
+
+        /* ---- profile screen */
+        .intro { margin: 0 0 18px; padding: 13px 16px; background: #EEF7E8; border: 1px solid #E6D5B0; border-radius: 12px; line-height: 1.5; }
+        .intro p { margin: 4px 0 0; color: #4A2A24; font-size: .93rem; }
+        .flow { display: grid; gap: 14px; }
+        .step { padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; transition: opacity .2s, border-color .2s; }
+        .step.current { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(214, 58, 31, .10); }
+        .step.locked { opacity: .55; pointer-events: none; background: var(--soft); }
+        .step.locked .gallery { display: none; }          /* a locked step just says what it is waiting for */
+        .step.locked .step-head { margin-bottom: 0; }
+        .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .step-head > div { flex: 1; min-width: 0; }
+        .step-head h3 { margin: 0; font-size: 1.05rem; }
+        .step-head h3 em { font-weight: 400; font-style: normal; color: var(--muted); font-size: .9rem; }
+        .step-head p { margin: 2px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+        .step-head .num { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #E6F2DD; font-weight: 750; }
+        .step.current .num { background: var(--accent); color: #fff; }
+        .step.done .num { background: #5BA84A; color: #fff; }
+        #step-3 .step-head { margin-bottom: 0; }
+        .tile-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 14px; text-align: center;
+                    background: transparent; color: var(--accent-dark); border: 2px dashed #9BCB8B; border-radius: 12px; font-weight: 400; }
+        .tile-add[hidden] { display: none; }
+        .tile-add:hover { background: #F1F8EC; border-color: var(--accent); }
+        .tile-add .plus { font-size: 1.6rem; line-height: 1; font-weight: 600; }
+        .tile-add strong { font-size: .98rem; }
+        .tile-add .note { color: var(--muted); font-size: .78rem; }
+        .tile-add.solo { min-height: 90px; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+        .pcard { display: flex; flex-direction: column; gap: 9px; padding: 14px; background: white; border: 1.5px solid var(--line); border-radius: 12px; }
+        .pcard.me { border-color: var(--accent); background: #F1F8EC; }
+        .pcard.with { border-color: #d6a34a; background: #fffaf0; }
+        .pcard-top { display: flex; align-items: center; gap: 10px; }
+        /* ---- avatars: an emoji and a color for every profile */
+        .av { --av-bg: #E6F2DD; --av-ring: #9BCB8B; flex: none; display: grid; place-items: center; border-radius: 50%;
+              background: var(--av-bg); border: 2px solid var(--av-ring); line-height: 1; user-select: none; }
+        .av.sm { width: 26px; height: 26px; font-size: .95rem; border-width: 1.5px; }
+        .av.md { width: 40px; height: 40px; font-size: 1.35rem; }
+        .av.lg { width: 76px; height: 76px; font-size: 2.6rem; border-width: 3px; }
+        .av.live span { display: inline-block; animation: av-bob 3.2s ease-in-out infinite; transform-origin: 50% 80%; }
+        .av.live:hover span { animation: av-wiggle .7s ease-in-out; }
+        @keyframes av-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-4deg); } }
+        @keyframes av-wiggle { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-14deg) scale(1.12); } 45% { transform: rotate(12deg) scale(1.12); } 70% { transform: rotate(-8deg); } }
+        @media (prefers-reduced-motion: reduce) { .av.live span, .av.live:hover span { animation: none; } }
+        .pcard, .pcard.me, .pcard.with { border-top: 4px solid var(--ring, var(--line)); }
+        .avatar-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .avatar-picker button { width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 1.35rem; line-height: 1; background: #F7EEDB; border: 2px solid transparent; cursor: pointer; }
+        .avatar-picker button:hover { background: #F0E4CB; }
+        .avatar-picker button.on { border-color: var(--accent); background: #E3F1DA; box-shadow: 0 0 0 2px #CFE5C3; }
+        .chip-av { margin-right: 4px; }
+        .avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #DCEBD2; color: var(--accent-dark); font-weight: 750; }
+        .pcard.with .avatar { background: #f6e6c4; color: #7a5a1c; }
+        .pcard-name { font-weight: 700; overflow-wrap: anywhere; }
+        .tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: white; font-size: .68rem; font-weight: 700; vertical-align: middle; }
+        .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .chip { padding: 2px 9px; border-radius: 999px; background: #E6F2DD; font-size: .76rem; }
+        .chip.diet { background: #fde8c9; }
+        .pcard-line { color: var(--muted); font-size: .82rem; line-height: 1.4; }
+        .pcard-actions { display: flex; gap: 7px; margin-top: auto; }
+        .pcard-actions button { flex: 1; padding: 7px 8px; font-size: .8rem; background: #E6F2DD; color: var(--ink); }
+        .pcard-actions button:hover { background: #EBDDBF; }
+        .pcard-actions button.on { background: var(--accent); color: white; }
+        .pcard.with .pcard-actions button.on.friend { background: #b7791f; }
+        .pcard button.linkish { align-self: flex-start; padding: 0; background: none; color: var(--accent-dark); font-size: .78rem; font-weight: 600; text-decoration: underline; }
+        .pcard button.linkish:hover { background: none; color: var(--accent); }
+        .gallery-empty { padding: 22px; text-align: center; color: var(--muted); background: var(--soft); border-radius: 10px; }
+        .editor { margin: 0 0 22px; padding: 18px; border: 1.5px solid var(--accent); border-radius: 12px; background: #FFFCF5; }
+        .editor h2 { margin-bottom: 4px; }
+        .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+        .quick button { padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 500; background: #E6F2DD; color: var(--ink); }
+        .quick button.on { background: var(--accent); color: white; }
+        .optional { color: var(--muted); font-weight: 400; font-size: .8rem; }
+        .friend-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+        .friend-chips label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; font-weight: 500; cursor: pointer; background: white; }
+        .friend-chips input { width: auto; }
+
+        /* ---- chat screen */
+        #app { max-width: 1100px; }
+        #profile-screen { max-width: 900px; margin: 0 auto; }
+        #app.setup header { max-width: 900px; margin-left: auto; margin-right: auto; }   /* the title lines up with the narrower setup card */
+        .chat-layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+        .side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 16px; font-size: .88rem; line-height: 1.45; }
+        .side h3 { margin: 0 0 10px; font-size: 1rem; }
+        .side .rated-row { flex-wrap: wrap; }
+        .memory { margin-top: 16px; padding: 14px 18px; }
+        .memory summary { cursor: pointer; }
+        .mem-group { margin: 12px 0 4px; }
+        .mem-head { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-weight: 700; font-size: .9rem; color: var(--accent-dark); }
+        .mem-icon { font-size: 1rem; }
+        .mem-n { padding: 0 8px; border-radius: 999px; background: #E6F2DD; color: var(--muted); font-size: .72rem; font-weight: 600; }
+        .mem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+        .mem-card { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+        .mem-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .mem-name { font-weight: 700; font-size: .88rem; line-height: 1.25; overflow-wrap: anywhere; }
+        .mem-forget { flex: none; padding: 2px 9px; font-size: .72rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+        .mem-forget:hover { background: #f8dede; color: #8a2222; border-color: #e8bcbc; }
+        .mem-text { font-size: .82rem; line-height: 1.45; color: #4A2A24; }
+        .mem-text.rich p { margin: 0 0 4px; }
+        .mem-foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; font-size: .7rem; }
+        .mem-date { color: var(--muted); }
+        .tl { position: relative; margin: 2px 0 0 7px; padding-left: 20px; border-left: 2px solid #E6D5B0; }
+        .tl-item { position: relative; padding: 0 0 14px; }
+        .tl-item:last-child { padding-bottom: 2px; }
+        .tl-item::before { content: ""; position: absolute; left: -27px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2.5px solid var(--accent); }
+        .tl-top { display: flex; align-items: baseline; gap: 8px; }
+        .tl-date { flex: none; min-width: 46px; font-size: .74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+        .tl-title { flex: 1; min-width: 0; font-weight: 700; font-size: .9rem; overflow-wrap: anywhere; }
+        .tl-text { margin: 2px 0 0 54px; font-size: .82rem; line-height: 1.45; color: #4A2A24; }
+        .tl-text.rich p { margin: 0; }
+        .tl-item .mem-stale { display: inline-block; margin: 4px 0 0 54px; font-size: .7rem; }
+        .mem-stale { padding: 0 7px; border-radius: 999px; background: #fdf0d5; color: #7a5a14; }
+        .who-bar { margin: 0 0 12px; padding: 12px 14px; background: var(--soft); border-radius: 10px; }
+        .who-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .who-bar .friend-chips { margin: 8px 0 4px; }
+        .who-bar p { margin: 0; }
+        .linkbtn { padding: 0; background: none; color: var(--accent-dark); font-size: .82rem; font-weight: 600; text-decoration: underline; }
+        .linkbtn:hover { background: none; color: var(--accent); }
+        .howto { margin: 0 0 12px; padding: 12px 14px; border: 1px solid #E6D5B0; background: #F4FAEF; border-radius: 10px; line-height: 1.5; font-size: .92rem; }
+        .howto summary { cursor: pointer; font-weight: 700; }
+        .howto p { margin: 10px 0 6px; }
+        .howto ul { margin: 4px 0 0; padding-left: 20px; }
+        .howto li { margin: 3px 0; }
+        .examples { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+        .examples button { text-align: left; padding: 8px 11px; background: white; color: var(--ink); border: 1px solid var(--line); font-weight: 500; font-size: .86rem; }
+        .examples button:hover { background: #EAF4E3; border-color: var(--accent); }
+        @media (max-width: 860px) { .chat-layout { grid-template-columns: 1fr; } .side { position: static; max-height: none; } }
+
+        /* ---- setup steps */
+
+        /* ---- profile dialog (used from both screens) */
+        dialog#profile-dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 24px 70px rgba(59, 31, 26, .35); color: var(--ink); }
+        dialog#profile-dialog::backdrop { background: rgba(59, 31, 26, .45); }
+        dialog#profile-dialog .editor { margin: 0; border: 0; border-radius: 0; background: white; padding: 22px; }
+
+        /* ---- ranked list */
+        .taste { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; }
+        .taste .chip { font-size: .74rem; }
+        .taste .chip.love { background: #E3F1DA; }
+        .taste .chip.avoid { background: #f8dede; }
+        .rank-card { position: relative; display: grid; grid-template-columns: 30px 1fr auto; gap: 4px 10px; align-items: start; padding: 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+        .rank-num { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #E6F2DD; font-weight: 750; font-size: .82rem; }
+        .rank-num.r1 { background: #f6d77a; color: #5b4300; }
+        .rank-num.r2 { background: #dfe3e8; color: #3b4048; }
+        .rank-num.r3 { background: #e9c6a0; color: #5b3a14; }
+        .rank-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+        .rank-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+        .rank-meta .chip { font-size: .7rem; padding: 1px 7px; }
+        .rank-score { font-weight: 800; font-size: 1.05rem; padding: 2px 8px; border-radius: 8px; background: #E3F1DA; color: #2E5A24; }
+        .rank-score.mid { background: #fbeccb; color: #7a5513; }
+        .rank-score.low { background: #f8dede; color: #8a2222; }
+        .rank-bar { grid-column: 2 / -1; height: 5px; border-radius: 999px; background: #F3E9D2; overflow: hidden; }
+        .rank-bar span { display: block; height: 100%; border-radius: 999px; background: #5BA84A; }
+        .rank-bar.mid span { background: #d6a34a; }
+        .rank-bar.low span { background: #d86a6a; }
+        .rank-note { grid-column: 2 / -1; color: var(--muted); font-size: .8rem; font-style: italic; }
+        .rank-x { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: white; color: var(--muted); font-size: .7rem; line-height: 1; opacity: .7; }
+        .rank-x:hover { background: #f8dede; color: #8a2222; opacity: 1; }
+        .me-card { margin: 0 0 12px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--av-ring, var(--line));
+                   background: color-mix(in srgb, var(--av-bg, #FBF0DA) 45%, #fff); display: flex; gap: 14px; align-items: flex-start; }
+        .me-body { flex: 1; min-width: 0; }
+        .me-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .me-top .pcard-name { flex: 1; min-width: 0; }
+        .avatar.sm { width: 28px; height: 28px; font-size: .82rem; }
+        .me-edit { padding: 3px 11px; font-size: .76rem; font-weight: 600; border-radius: 999px; background: rgba(255,255,255,.75); color: var(--accent-dark); cursor: pointer; }
+        .me-edit:hover { background: #EBDDBF; }
+        .me-grid { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; align-items: center; font-size: .8rem; }
+        .me-label { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+        .me-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+        .me-tags .chip { font-size: .72rem; padding: 1px 8px; }
+        .me-text { line-height: 1.3; }
+        .with-card { margin: -4px 0 12px; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+        .with-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+        .with-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0 6px 8px; border-left: 3px solid var(--av-ring, var(--line)); margin-bottom: 5px;
+                    background: color-mix(in srgb, var(--av-bg, #FBF0DA) 40%, #fff); border-radius: 0 8px 8px 0; }
+        .with-info { flex: 1; min-width: 0; font-size: .76rem; line-height: 1.35; }
+        .with-name { font-weight: 700; font-size: .82rem; }
+        .with-line { display: flex; flex-wrap: wrap; gap: 3px 4px; align-items: center; margin-top: 2px; }
+        .with-line .chip { font-size: .68rem; padding: 0 7px; }
+        .with-k { color: var(--muted); font-size: .66rem; text-transform: uppercase; letter-spacing: .03em; margin-right: 1px; }
+        .side .sub { margin: -6px 0 10px; color: var(--muted); font-size: .78rem; }
+        @media (max-width: 620px) {
+            body { padding: 18px 11px; }
+            .panel { padding: 17px; }
+            .field-grid { grid-template-columns: 1fr; gap: 0; }
+            .field.full { grid-column: auto; }
+            #input-area { flex-direction: column; }
+            #input-area button { width: 100%; }
+            .msg { max-width: 95%; }
+            .feedback-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ---- shortlist cards and map */
+        .msg.shortlist { max-width: 100%; width: 100%; background: transparent; padding: 0; white-space: normal; }
+        .sl-head { font-weight: 700; margin: 0 0 10px; }
+        .rcards { display: grid; gap: 12px; }
+        .rcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer;
+                 transition: box-shadow .15s, border-color .15s, transform .15s; position: relative; }
+        .rcard.sel { border-color: var(--accent); box-shadow: 0 0 0 2px #9BCB8B; }
+        .rc-actions { display: none; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .rcard.sel .rc-actions { display: flex; }
+        .rc-actions button { border: 0; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: .85rem; cursor: pointer; background: var(--accent); color: #fff; }
+        .rc-actions button.alt { background: #E6F2DD; color: var(--accent-dark); }
+        .rc-hint { color: var(--muted); font-size: .76rem; margin-top: 8px; }
+        .rcard.sel .rc-hint { display: none; }
+        /* The place the next question is about: a small tag attached to the input, so it reads as part of the question. */
+        #ask-chip { display: none; align-items: center; gap: 6px; margin: 10px 0 -6px; padding: 4px 6px 4px 10px; background: #E6F2DD; border: 1px solid #E0CFA8;
+                    border-radius: 999px; font-size: .78rem; width: fit-content; max-width: 100%; color: var(--accent-dark); }
+        #ask-chip.on { display: flex; }
+        #ask-chip strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #ask-chip button { flex: none; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.7); cursor: pointer; font-size: .85rem; line-height: 1; color: var(--muted); }
+        #ask-chip button:hover { background: #f8dede; color: #8a2222; }
+        .suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .suggest button { border: 1px solid var(--accent); background: #fff; color: var(--accent-dark); border-radius: 999px; padding: 4px 11px; font-size: .82rem; cursor: pointer; }
+        .suggest button:hover { background: #E6F2DD; }
+        .msg.askcard { padding: 9px 12px; font-size: .88rem; }
+        .msg.askcard .ask-title { color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; }
+        .msg.askcard .ask-title strong { color: var(--accent-dark); text-transform: none; letter-spacing: 0; font-size: .86rem; }
+        .msg.askcard .suggest { margin-top: 6px; }
+        .msg.askcard .suggest button { font-size: .78rem; padding: 3px 10px; }
+        .rcard:hover, .rcard.hl { border-color: var(--accent); box-shadow: 0 6px 18px rgba(214,58,31,.18); transform: translateY(-1px); }
+        .rcard:focus-visible { outline: 3px solid #9BCB8B; outline-offset: 2px; }
+        .rc-top { display: flex; align-items: flex-start; gap: 10px; }
+        .rc-rank { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700;
+                   display: grid; place-items: center; font-size: .9rem; }
+        .rc-title { flex: 1; min-width: 0; }
+        .rc-name { font-weight: 700; font-size: 1.04rem; line-height: 1.25; }
+        .rc-addr { color: var(--muted); font-size: .83rem; margin-top: 2px; }
+        .rc-dist { flex: none; background: #E6F2DD; border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+        .rc-why { margin: 10px 0 8px; line-height: 1.5; font-size: .93rem; }
+        .rc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .rc-facts { display: grid; gap: 5px; font-size: .85rem; }
+        .rc-fact { display: flex; gap: 8px; align-items: baseline; line-height: 1.4; }
+        .rc-fact .ic { flex: none; width: 1.3em; text-align: center; }
+        .rc-fact .sub { color: var(--muted); font-size: .78rem; display: block; }
+        .rc-fact.ok .main { color: #166534; font-weight: 600; }
+        .rc-fact.warn .main { color: #9a3412; }
+        .rc-fact.taste { background: #F1F8EC; border-radius: 8px; padding: 6px 8px; }
+        .grade { display: inline-block; min-width: 1.6em; text-align: center; border-radius: 6px; font-weight: 700; color: #fff; padding: 0 5px; margin-right: 6px; }
+        .grade.A { background: #16a34a; } .grade.B { background: #d97706; } .grade.C { background: #dc2626; }
+        .rc-foot { display: flex; gap: 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .84rem; }
+        .rc-foot a { color: var(--accent-dark); font-weight: 600; text-decoration: none; }
+        .rc-foot a:hover { text-decoration: underline; }
+        .sl-notes { margin: 12px 0 0; padding: 10px 12px; background: #fff8e8; border: 1px solid #f1dcae; border-radius: 10px; font-size: .84rem; }
+        .sl-notes ul { margin: 4px 0 0; padding-left: 18px; }
+        .sl-credit { margin-top: 8px; color: var(--muted); font-size: .76rem; }
+        .sl-credit a { color: var(--accent-dark); font-weight: 600; }
+        .map-card { margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+        #map { height: 360px; border-radius: 10px; border: 1px solid var(--line); z-index: 0; }
+        .map-note { color: var(--muted); font-size: .8rem; padding: 14px 4px; }
+        .pin { background: var(--accent); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center;
+               font-weight: 700; font-size: .8rem; box-shadow: 0 2px 6px rgba(0,0,0,.35); transition: transform .15s, background .15s; }
+        .pin.hl { background: #b45309; transform: scale(1.3); }
+        .pin.origin { background: #1d4ed8; font-size: .7rem; }
+    </style>
+</head>
+<body>
+<div id="app" class="setup">
+    <header>
+        <h1>Fork<span>Caster</span><small class="nyc">NYC</small></h1>
+        <p>Your dining companion. Build your profile, add your friends, and get places that fit everyone at the table.</p>
+    </header>
+
+    <main>
+        <section id="profile-screen" class="panel">
+            <div class="intro">
+                <strong>What ForkCaster does</strong>
+                <p>It plans where to eat in New York for you and the people you're dining with. Say where, when and who's coming. A small team of agents checks opening hours, dietary needs, health inspections and what you've liked before, then gives you a short list with reasons.</p>
             </div>
-        </div>
-        <script>
-            const messages = document.getElementById("messages");
-            const userInput = document.getElementById("user-input");
-            const sendBtn = document.getElementById("send-btn");
-            let sessionId = null;
+            <h2>Let's set up your table</h2>
+            <p class="subtext">Three quick steps. You can change any of this later.</p>
 
-            function addMessage(role, text, isLoading = false) {
-                const div = document.createElement("div");
-                div.className =
-                    "msg " +
-                    (role === "you" ? "user" : "assistant") +
-                    (isLoading ? " loading" : "");
-                div.innerHTML =
-                    '<div class="role">' +
-                    role +
-                    '</div><div class="content">' +
-                    text +
-                    "</div>";
-                messages.appendChild(div);
-                messages.scrollTop = messages.scrollHeight;
-                return div;
+            <div class="flow">
+                <section id="step-1" class="step">
+                    <header class="step-head">
+                        <span class="num">1</span>
+                        <div><h3>Who are you?</h3><p id="step-1-sub">Loading profiles...</p></div>
+                    </header>
+                    <div id="gallery-me" class="gallery">
+                        <button id="path-me" class="tile-add" type="button"><span class="plus">+</span><strong>Build my profile</strong><span class="note">Only your name is required</span></button>
+                    </div>
+                </section>
+
+                <section id="step-2" class="step">
+                    <header class="step-head">
+                        <span class="num">2</span>
+                        <div><h3>Who's joining you? <em>(optional)</em></h3><p id="step-2-sub"></p></div>
+                    </header>
+                    <div id="gallery-friends" class="gallery">
+                        <button id="path-friend" class="tile-add" type="button"><span class="plus">+</span><strong>Add a friend</strong><span class="note">A name is enough. Add their tastes now or later</span></button>
+                    </div>
+                </section>
+
+                <section id="step-3" class="step">
+                    <header class="step-head">
+                        <span class="num">3</span>
+                        <div><h3>Start planning</h3><p id="selection-text"></p></div>
+                        <button id="start-btn" type="button" disabled>Start planning</button>
+                    </header>
+                </section>
+            </div>
+            <div id="profile-status" class="status" role="status" aria-live="polite"></div>
+        </section>
+
+        <section id="chat-screen">
+            <div class="chat-layout">
+                <div class="panel chat-main">
+                    <div class="chat-top">
+                        <div>
+                            <h2 id="chat-title">ForkCaster Chat</h2>
+                            <p id="active-profile-label"></p>
+                        </div>
+                        <button id="switch-profile-btn" class="secondary" type="button">Switch profile / new chat</button>
+                    </div>
+
+                    <div id="who-bar" class="who-bar">
+                        <div class="who-row">
+                            <strong>Who are you dining with?</strong>
+                            <button id="add-friend-btn" class="linkbtn" type="button">+ Add someone</button>
+                        </div>
+                        <div id="group-chips" class="friend-chips"></div>
+                        <p id="who-summary" class="hint"></p>
+                    </div>
+
+                    <details id="howto" class="howto" open>
+                        <summary>How to use ForkCaster</summary>
+                        <p><strong>What I do:</strong> I find places in NYC for you and the people you're eating with, using map data, opening hours, health inspections, restaurant websites and what you've told me you like.</p>
+                        <p><strong>Tell me three things:</strong> <em>where</em> (a neighborhood or landmark), <em>when</em> (day and time) and <em>who's eating</em> (how many, any occasion or dietary needs). I'll ask if something is missing.</p>
+                        <div class="examples" id="examples">
+                            <button type="button">Dinner for 2 near East Village Friday at 7pm</button>
+                            <button type="button">Brunch for 3 in the East Village on Sunday, one vegetarian</button>
+                            <button type="button">Are there any burger places near Manhattanville Monday at 1pm?</button>
+                            <button type="button">Find me somewhere to eat near Columbia Monday at 1pm</button>
+                        </div>
+                        <p><strong>Not sure what you want?</strong> Just say so. I'll ask what you're in the mood for. If I can't find the cuisine you asked for, I'll look further out, then tell you and suggest what is nearby.</p>
+                        <p><strong>Then keep talking:</strong></p>
+                        <ul>
+                            <li>See different places: <em>"give me more options"</em></li>
+                            <li>Ask about a place, any of the ones listed: <em>"does the second one have outdoor seating?"</em> or <em>"do they serve steak?"</em> (I check its listed details and its website)</li>
+                            <li>Change the plan: <em>"make it 8pm"</em>, <em>"we decided on Italian"</em>, <em>"something closer"</em></li>
+                            <li>Plan the next stop: <em>"after dinner, dessert nearby"</em></li>
+                            <li>Rate places you've tried (1 to 10). Your ranked list on the right fills in, and future picks get better.</li>
+                        </ul>
+                    </details>
+
+                    <div id="messages" aria-live="polite"></div>
+                    <div id="ask-chip">📍 Asking about <strong id="ask-chip-name"></strong> <button type="button" id="ask-chip-x" aria-label="Stop asking about this place" title="Ask about something else instead">×</button></div>
+                    <div id="input-area">
+                        <input type="text" id="user-input" placeholder="e.g. Dinner for 4 in the East Village Friday at 7pm" autocomplete="off">
+                        <button id="send-btn" type="button">Send</button>
+                    </div>
+                    <div id="chat-status" class="status" role="status" aria-live="polite"></div>
+                </div>
+
+                <aside class="panel side">
+                    <section class="me-card" id="me-card" aria-label="Your profile"></section>
+                    <section class="with-card" id="with-card" aria-label="The people you are dining with" hidden></section>
+                    <section class="map-card" id="map-card" aria-label="Map of the recommendations" hidden>
+                        <h3>Where they are</h3>
+                        <p class="sub">Numbers match the cards. Blue is your starting point.</p>
+                        <div id="map"></div>
+                        <div id="map-note" class="map-note" hidden>The map could not load (it needs an internet connection). The cards still link to Google Maps.</div>
+                    </section>
+                    <h3>Your ranked list <span id="my-list-count"></span></h3>
+                    <p class="sub">Your own 1–10 ratings, best first.</p>
+                    <div id="my-list-items"></div>
+                </aside>
+            </div>
+
+            <details id="my-memory" class="panel memory">
+                <summary><strong>What ForkCaster remembers</strong> <span id="my-memory-count"></span></summary>
+                <p class="hint">Saved notes about you, one file each. ForkCaster reads them when planning and you can delete any of them.</p>
+                <div id="my-memory-items" style="margin-top:6px;"></div>
+            </details>
+
+            <details id="my-trace" class="panel memory">
+                <summary><strong>Behind the scenes: how the agents worked</strong> <span id="trace-count"></span></summary>
+                <p class="hint">For each question: when each agent ran (and which ran at the same time), what each one did, and the full inputs and results behind every step. Newest first.</p>
+                <div id="trace-items" style="margin-top:6px;"></div>
+            </details>
+        </section>
+    </main>
+    <dialog id="profile-dialog">
+            <form id="profile-form" class="editor">
+                <h2 id="editor-title">Build my profile</h2>
+                <p id="editor-sub" class="subtext">Everything except the name is optional. You can skip anything you're unsure about.</p>
+                <div class="field">
+                    <label>Avatar <span class="optional">(optional, one is picked for you otherwise)</span></label>
+                    <div id="avatar-picker" class="avatar-picker" role="group" aria-label="Pick an avatar"></div>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="profile-name" id="name-label">Your name</label>
+                        <input id="profile-name" required maxlength="60" placeholder="e.g. Romina" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="budget">Typical budget <span class="optional">(optional)</span></label>
+                        <select id="budget">
+                            <option value="Any" selected>Skip for now</option>
+                            <option value="$">$ - Inexpensive</option>
+                            <option value="$$">$$ - Moderate</option>
+                            <option value="$$$">$$$ - Upscale</option>
+                            <option value="$$$$">$$$$ - Special occasion</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="cuisines">Favorite cuisines <span class="optional">(optional, comma-separated)</span></label>
+                        <input id="cuisines" placeholder="Italian, Japanese, Mexican" autocomplete="off">
+                        <div class="quick" data-target="cuisines">
+                            <button type="button">Italian</button><button type="button">Japanese</button><button type="button">Mexican</button>
+                            <button type="button">Thai</button><button type="button">Indian</button><button type="button">Chinese</button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="restrictions">Dietary needs <span class="optional">(optional, comma-separated)</span></label>
+                        <input id="restrictions" placeholder="Vegetarian, gluten-free, nut allergy" autocomplete="off">
+                        <div class="quick" data-target="restrictions">
+                            <button type="button">Vegetarian</button><button type="button">Vegan</button><button type="button">Gluten-free</button>
+                            <button type="button">Halal</button><button type="button">Kosher</button>
+                        </div>
+                    </div>
+                    <div class="field full">
+                        <label for="atmosphere">Preferred atmosphere <span class="optional">(optional)</span></label>
+                        <input id="atmosphere" placeholder="Cozy and casual, lively, quiet, outdoor seating..." autocomplete="off">
+                    </div>
+                    <div class="field full">
+                        <label for="dislikes">Things to avoid <span class="optional">(optional, comma-separated)</span></label>
+                        <input id="dislikes" placeholder="Very loud restaurants, long waits, crowded spaces" autocomplete="off">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button id="create-profile-btn" type="submit">Save profile</button>
+                    <button id="cancel-editor-btn" class="secondary" type="button">Cancel</button>
+                </div>
+            </form>
+    </dialog>
+</div>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+
+    let sessionId = null;
+    let lastShown = null;         // the places the last answer listed, so a question about one is answered, not re-planned
+    let chatHistory = [];         // the last few turns of this plan chat, sent with each message
+    let lastPlanRequest = null;   // what the planner understood last turn; sent back so follow-ups keep place and time
+    let selectedProfileId = null;
+    let selectedProfile = null;
+
+    function splitList(value) {
+        return value.split(",").map(item => item.trim()).filter(Boolean);
+    }
+
+    function setStatus(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle("error", isError);
+    }
+
+    async function readJson(response) {
+        const raw = await response.text();
+
+        let data;
+        try {
+            data = JSON.parse(raw);
+        } catch {
+            throw new Error(
+                `Server returned an invalid response (${response.status}): ${raw.slice(0, 300)}`
+            );
+        }
+
+        if (!response.ok) {
+            throw new Error(data.detail || `Request failed (${response.status})`);
+        }
+
+        return data;
+    }
+
+    // ---- Profiles: who is dining (you), who is with you (friends), and building new ones.
+    let allProfiles = [];
+    let meId = null;
+    let friendIds = new Set();
+    let pageFriends = null;                   // who was ticked on the first page; ticks made inside the chat are not carried back
+    let editorMode = null;                    // "self" | "friend" | "edit" | null
+    let editingId = null;                     // the profile being edited when editorMode is "edit"
+
+    const SEEN_KEY = "forkcaster.seen-howto";   // the how-to opens by itself until the user has sent a first message
+    function seenHowto() { try { return localStorage.getItem(SEEN_KEY) === "1"; } catch { return false; } }
+    function markHowtoSeen() { try { localStorage.setItem(SEEN_KEY, "1"); } catch { /* storage unavailable */ } }
+
+
+    function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function chips(items, cls = "chip", max = 3) {
+        const row = el("div", "chips");
+        (items || []).slice(0, max).forEach(item => row.appendChild(el("span", cls, item)));
+        if ((items || []).length > max) row.appendChild(el("span", "chip", `+${items.length - max}`));
+        return row;
+    }
+
+    // ---- Avatars: the emoji a profile picked, else one chosen from its id; the color always comes from the id.
+    const AVATARS = ["🦊", "🐼", "🐨", "🦁", "🐸", "🐙", "🦄", "🐯", "🐰", "🐻", "🐧", "🦉", "🐳", "🦋", "🐝", "🐢", "🍕", "🌮", "🍣", "🥑"];
+    const PALETTE = [
+        { bg: "#fde2e4", ring: "#f2a7b3" }, { bg: "#fdebc8", ring: "#e8b95a" }, { bg: "#e4f1cf", ring: "#a6cc6a" },
+        { bg: "#d5f0ec", ring: "#6cc2b6" }, { bg: "#dcebfb", ring: "#7fb1e8" }, { bg: "#e8e1fa", ring: "#a893e3" },
+        { bg: "#fde0d2", ring: "#f0a07c" }, { bg: "#e3e8ee", ring: "#9aa8ba" }
+    ];
+    function hashOf(text) { let n = 0; for (const c of String(text || "")) n = (n * 31 + c.codePointAt(0)) >>> 0; return n; }
+    // Everyone gets a color and an emoji of their own. Oldest profiles choose first, so adding a profile never changes
+    // anyone's look; a profile starts from its id's hash and moves to the next free slot if that one is taken.
+    let looks = {};
+    function assignLooks(profiles) {
+        looks = {};
+        const takenEmoji = new Set(profiles.map(p => p.avatar).filter(Boolean));
+        const takenColor = new Set();
+        [...profiles].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.profile_id.localeCompare(b.profile_id)).forEach(p => {
+            const n = hashOf(p.profile_id);
+            let c = n % PALETTE.length;
+            for (let i = 0; i < PALETTE.length && takenColor.has(c); i++) c = (c + 1) % PALETTE.length;
+            takenColor.add(c);
+            let emoji = p.avatar;
+            if (!emoji) {
+                let e = (n >>> 3) % AVATARS.length;
+                for (let i = 0; i < AVATARS.length && takenEmoji.has(AVATARS[e]); i++) e = (e + 1) % AVATARS.length;
+                emoji = AVATARS[e];
+                takenEmoji.add(emoji);
             }
+            looks[p.profile_id] = { emoji, bg: PALETTE[c].bg, ring: PALETTE[c].ring };
+        });
+    }
+    function look(profile) {
+        if (profile && looks[profile.profile_id]) return looks[profile.profile_id];
+        const n = hashOf(profile && profile.profile_id);
+        const color = PALETTE[n % PALETTE.length];
+        return { emoji: (profile && profile.avatar) || AVATARS[(n >>> 3) % AVATARS.length], bg: color.bg, ring: color.ring };
+    }
+    function avatarEl(profile, size = "md", live = false) {
+        const v = look(profile);
+        const node = el("div", `av ${size}${live ? " live" : ""}`);
+        node.style.setProperty("--av-bg", v.bg);
+        node.style.setProperty("--av-ring", v.ring);
+        node.setAttribute("aria-hidden", "true");
+        node.appendChild(el("span", "", v.emoji));
+        return node;
+    }
+    let editorAvatar = "";                   // the avatar picked in the profile form ("" = let the page choose)
+    function renderAvatarPicker() {
+        const box = $("avatar-picker");
+        box.replaceChildren();
+        AVATARS.forEach(emoji => {
+            const b = el("button", emoji === editorAvatar ? "on" : "", emoji);
+            b.type = "button";
+            b.setAttribute("aria-label", `Avatar ${emoji}`);
+            b.setAttribute("aria-pressed", String(emoji === editorAvatar));
+            b.addEventListener("click", () => { editorAvatar = editorAvatar === emoji ? "" : emoji; renderAvatarPicker(); });
+            box.appendChild(b);
+        });
+    }
 
+    function meProfile() { return allProfiles.find(p => p.profile_id === meId) || null; }
 
-            async function send() {
-                const text = userInput.value.trim();
-                if (!text) return;
+    function profileCard(profile, role) {
+        const isMe = role === "me";
+        const isWith = friendIds.has(profile.profile_id);
+        const card = el("div", "pcard" + (isMe ? " me" : "") + (isWith ? " with" : ""));
 
-                userInput.value = "";
-                sendBtn.disabled = true;
-                addMessage("you", text);
-                const loading = addMessage("assistant", "Thinking...", true);
+        const top = el("div", "pcard-top");
+        card.style.setProperty("--ring", look(profile).ring);
+        top.appendChild(avatarEl(profile, "md"));
+        const name = el("div", "pcard-name", profile.name);
+        if (isMe) name.appendChild(el("span", "tag", "You"));
+        top.appendChild(name);
+        card.appendChild(top);
 
-                try {
-                    const res = await fetch("/chat", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            message: text,
-                            session_id: sessionId,
-                        }),
-                    });
-                    const data = await res.json();
-                    sessionId = data.session_id;
+        if (profile.favorite_cuisines?.length) card.appendChild(chips(profile.favorite_cuisines));
+        if (profile.dietary_restrictions?.length) card.appendChild(chips(profile.dietary_restrictions, "chip diet"));
+        if (!profile.favorite_cuisines?.length && !profile.dietary_restrictions?.length)
+            card.appendChild(el("div", "pcard-line", "No cuisines or dietary needs saved yet."));
+        if (profile.atmosphere && profile.atmosphere !== "Any") card.appendChild(el("div", "pcard-line", `Atmosphere: ${profile.atmosphere}`));
+        if (profile.dislikes?.length) card.appendChild(el("div", "pcard-line", `Avoids: ${profile.dislikes.join(", ")}`));
+        if (profile.budget && profile.budget !== "Any") card.appendChild(el("div", "pcard-line", `Budget: ${profile.budget}`));
 
-                    // Show each tool the harness ran, above the assistant's answer
-                    for (const call of data.tool_calls || []) {
-                        const div = document.createElement("div");
-                        div.className = "tool";
-                        const label = document.createElement("span");
-                        label.className = "label";
-                        label.textContent = "tool call  ";
-                        div.appendChild(label);
-                        div.appendChild(
-                            document.createTextNode(
-                                call.name + "(" + JSON.stringify(call.args) + ")\n→ " + call.result,
-                            ),
-                        );
-                        messages.insertBefore(div, loading);
-                    }
-                    loading.querySelector(".content").textContent =
-                        data.response;
-                    loading.classList.remove("loading");
-                } catch (e) {
-                    loading.querySelector(".content").textContent =
-                        "Error: " + e.message;
-                    loading.classList.remove("loading");
-                }
-                sendBtn.disabled = false;
-                userInput.focus();
-            }
-
-            sendBtn.addEventListener("click", send);
-            userInput.addEventListener("keydown", function (e) {
-                if (e.key === "Enter") send();
+        const actions = el("div", "pcard-actions");
+        if (role === "pick") {
+            const meBtn = el("button", "", "This is me");
+            meBtn.type = "button";
+            meBtn.addEventListener("click", () => {
+                meId = profile.profile_id;
+                friendIds.delete(meId);
+                renderProfiles();
             });
-            userInput.focus();
-        </script>
-    </body>
+            actions.appendChild(meBtn);
+        } else if (isMe) {
+            const notMe = el("button", "", "Not me? Change");
+            notMe.type = "button";
+            notMe.addEventListener("click", () => { meId = null; renderProfiles(); });
+            actions.appendChild(notMe);
+        } else {
+            const withBtn = el("button", "friend" + (isWith ? " on" : ""), isWith ? "Dining with ✓" : "Dining with");
+            withBtn.type = "button";
+            withBtn.addEventListener("click", () => {
+                isWith ? friendIds.delete(profile.profile_id) : friendIds.add(profile.profile_id);
+                renderProfiles();
+            });
+            actions.appendChild(withBtn);
+        }
+        card.appendChild(actions);
+        const edit = el("button", "linkish", "Edit profile");
+        edit.type = "button";
+        edit.addEventListener("click", () => openEditor("edit", profile));
+        card.appendChild(edit);
+        return card;
+    }
+
+    // Fill a gallery with profile cards, keeping its "+" tile (a real element in the page) at the end.
+    function fillGallery(gallery, profiles, role) {
+        gallery.querySelectorAll(".pcard").forEach(c => c.remove());
+        const tile = gallery.querySelector(".tile-add");
+        profiles.forEach(p => gallery.insertBefore(profileCard(p, role), tile));
+    }
+
+    function renderProfiles() {
+        const me = meProfile();
+        const others = allProfiles.filter(p => p.profile_id !== meId);
+        const friends = others.filter(p => friendIds.has(p.profile_id));
+
+        // Step 1: who are you?
+        $("step-1-sub").textContent = !allProfiles.length
+            ? "New here? Build your profile so ForkCaster knows what you like. Only your name is required."
+            : me ? `You're planning as ${me.name}.`
+            : "Pick your saved profile below, or build a new one.";
+        fillGallery($("gallery-me"), me ? [me] : allProfiles, me ? "me" : "pick");
+        $("path-me").hidden = !!me;                                   // once you are chosen, the build tile steps aside
+        $("path-me").classList.toggle("solo", !allProfiles.length);
+
+        // Step 2: who's joining you? (locked until step 1 is done)
+        $("step-2-sub").textContent = !me ? "Pick yourself in step 1 first."
+            : others.length ? "Eating with others? Tick their profile, or add a friend. Eating solo? Skip to step 3."
+            : "Eating with someone? Add them with a name and a few tastes. Eating solo? Skip to step 3.";
+        fillGallery($("gallery-friends"), others, "friend");
+
+        // Step 3: start
+        $("selection-text").textContent = !me ? "Choose who you are to continue."
+            : friends.length ? `${me.name} with ${friends.map(p => p.name).join(", ")}. Ready when you are.`
+            : `Just ${me.name}. Ready when you are.`;
+        $("start-btn").disabled = !me;
+
+        const state = (id, locked, done, current) => {
+            const s = $(id);
+            s.classList.toggle("locked", locked);
+            s.classList.toggle("done", done);
+            s.classList.toggle("current", current);
+        };
+        state("step-1", false, !!me, !me);
+        state("step-2", !me, !!me && friends.length > 0, !!me && !friends.length);
+        state("step-3", !me, false, !!me && friends.length > 0);
+    }
+
+    async function loadProfiles() {
+        try {
+            allProfiles = (await readJson(await fetch("/profiles"))).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.profile_id.localeCompare(b.profile_id));   // oldest first
+            assignLooks(allProfiles);
+            if (meId && !allProfiles.some(p => p.profile_id === meId)) { meId = null; }
+            friendIds = new Set([...friendIds].filter(id => allProfiles.some(p => p.profile_id === id) && id !== meId));
+            setStatus($("profile-status"), "");
+        } catch (error) {
+            allProfiles = [];
+            setStatus($("profile-status"), `Could not load profiles: ${error.message}`, true);
+        }
+        renderProfiles();
+    }
+
+    function openEditor(mode, profile = null) {
+        editorMode = mode;
+        editingId = mode === "edit" ? profile.profile_id : null;
+        const self = mode === "self";
+        $("profile-form").reset();
+        editorAvatar = profile && profile.avatar ? profile.avatar : "";
+        renderAvatarPicker();
+        $("editor-title").textContent = mode === "edit" ? `Edit ${profile.name}'s profile`
+            : self ? "Build my profile" : "Add a friend's profile";
+        $("editor-sub").textContent = mode === "edit"
+            ? "Change anything below. Past ratings and what ForkCaster remembers stay with this profile."
+            : self ? "Everything except your name is optional. Skip anything you're unsure about."
+            : "Fill in what you know about them. Everything except their name is optional, and you can add them to this outing right away.";
+        $("name-label").textContent = self || (mode === "edit" && profile.profile_id === meId) ? "Your name" : mode === "edit" ? "Name" : "Their name";
+        $("profile-name").placeholder = self ? "e.g. Romina" : "e.g. Jude";
+        $("create-profile-btn").textContent = mode === "edit" ? "Save changes" : self ? "Save my profile and continue" : "Save friend's profile";
+        if (profile) {
+            $("profile-name").value = profile.name || "";
+            $("cuisines").value = (profile.favorite_cuisines || []).join(", ");
+            $("restrictions").value = (profile.dietary_restrictions || []).join(", ");
+            $("atmosphere").value = profile.atmosphere && profile.atmosphere !== "Any" ? profile.atmosphere : "";
+            $("dislikes").value = (profile.dislikes || []).join(", ");
+            const hasBudget = [...$("budget").options].some(o => o.value === profile.budget);
+            $("budget").value = hasBudget ? profile.budget : "Any";
+        }
+        document.querySelectorAll(".quick").forEach(group => {
+            const have = splitList($(group.dataset.target).value).map(x => x.toLowerCase());
+            group.querySelectorAll("button").forEach(b => b.classList.toggle("on", have.includes(b.textContent.trim().toLowerCase())));
+        });
+        if (!$("profile-dialog").open) $("profile-dialog").showModal();
+        $("profile-name").focus();
+    }
+
+    function closeEditor() {
+        if ($("profile-dialog").open) $("profile-dialog").close();
+        editorMode = null;
+        editingId = null;
+    }
+
+    // Quick-pick buttons add or remove a word in the comma-separated field next to them.
+    function toggleQuick(button) {
+        const input = $(button.parentElement.dataset.target);
+        const word = button.textContent.trim();
+        const items = splitList(input.value);
+        const at = items.findIndex(x => x.toLowerCase() === word.toLowerCase());
+        at >= 0 ? items.splice(at, 1) : items.push(word);
+        input.value = items.join(", ");
+        button.classList.toggle("on", at < 0);
+    }
+
+    async function startPlanning() {
+        const me = meProfile();
+        if (!me) { setStatus($("profile-status"), "Choose which profile is you first.", true); return; }
+        $("start-btn").disabled = true;
+        try {
+            enterChat(await readJson(await fetch(`/profiles/${encodeURIComponent(me.profile_id)}`)));
+        } catch (error) {
+            setStatus($("profile-status"), `Could not load profile: ${error.message}`, true);
+        } finally {
+            renderProfiles();
+        }
+    }
+
+    function renderMyProfile() {
+        const box = $("me-card");
+        box.replaceChildren();
+        const p = selectedProfile;
+        if (!p) return;
+        const v = look(p);
+        box.style.setProperty("--av-bg", v.bg);
+        box.style.setProperty("--av-ring", v.ring);
+        box.appendChild(avatarEl(p, "lg", true));                 // the animated avatar, with the details to its right
+
+        const body = el("div", "me-body");
+        const top = el("div", "me-top");
+        const name = el("div", "pcard-name", p.name);
+        name.appendChild(el("span", "tag", "You"));
+        top.appendChild(name);
+        const edit = el("button", "me-edit", "Edit");
+        edit.type = "button";
+        edit.setAttribute("aria-label", "Edit my profile");
+        edit.addEventListener("click", () => openEditor("edit", selectedProfile));
+        top.appendChild(edit);
+        body.appendChild(top);
+
+        const grid = el("div", "me-grid");        // label on the left, value on the same line: two columns instead of a stack
+        const row = (label, content) => { grid.appendChild(el("span", "me-label", label)); grid.appendChild(content); };
+        const tags = (items, cls) => { const w = el("div", "me-tags"); items.forEach(i => w.appendChild(el("span", cls, i))); return w; };
+        if (p.favorite_cuisines?.length) row("Likes", tags(p.favorite_cuisines, "chip"));
+        if (p.dietary_restrictions?.length) row("Diet", tags(p.dietary_restrictions, "chip diet"));
+        if (p.atmosphere && p.atmosphere !== "Any") row("Vibe", el("div", "me-text", p.atmosphere));
+        if (p.dislikes?.length) row("Avoids", el("div", "me-text", p.dislikes.join(", ")));
+        if (p.budget && p.budget !== "Any") row("Budget", el("div", "me-text", p.budget));
+        if (grid.children.length) body.appendChild(grid);
+        else body.appendChild(el("div", "pcard-line", "No tastes saved yet. Press Edit to add some."));
+        box.appendChild(body);
+    }
+
+    // The tastes of everyone ticked as "dining with", compact, so the table's needs can be checked against the picks.
+    function renderWithCard() {
+        const box = $("with-card");
+        box.replaceChildren();
+        const people = allProfiles.filter(p => friendIds.has(p.profile_id) && p.profile_id !== selectedProfileId);
+        box.hidden = !people.length;
+        if (!people.length) return;
+        const head = el("div", "with-head");
+        head.append(el("span", "", "Dining with"), el("span", "", `${people.length + 1} at the table`));
+        box.appendChild(head);
+        const line = (key, items, cls) => {
+            const w = el("div", "with-line");
+            w.appendChild(el("span", "with-k", key));
+            items.forEach(i => w.appendChild(el("span", cls, i)));
+            return w;
+        };
+        people.forEach(p => {
+            const v = look(p);
+            const row = el("div", "with-row");
+            row.style.setProperty("--av-bg", v.bg);
+            row.style.setProperty("--av-ring", v.ring);
+            row.appendChild(avatarEl(p, "sm"));
+            const info = el("div", "with-info");
+            info.appendChild(el("div", "with-name", p.name));
+            if (p.favorite_cuisines?.length) info.appendChild(line("Likes", p.favorite_cuisines, "chip"));
+            if (p.dietary_restrictions?.length) info.appendChild(line("Diet", p.dietary_restrictions, "chip diet"));
+            const extra = [p.dislikes?.length ? `avoids ${p.dislikes.join(", ")}` : "",
+                           p.atmosphere && p.atmosphere !== "Any" ? p.atmosphere : "",
+                           p.budget && p.budget !== "Any" ? `budget ${p.budget}` : ""].filter(Boolean);
+            if (extra.length) info.appendChild(el("div", "with-line", extra.join(" · ")));
+            if (!p.favorite_cuisines?.length && !p.dietary_restrictions?.length && !extra.length) info.appendChild(el("div", "with-line", "No tastes saved yet."));
+            row.appendChild(info);
+            box.appendChild(row);
+        });
+    }
+
+    function updateWho() {
+        renderWithCard();
+        const names = allProfiles.filter(p => friendIds.has(p.profile_id) && p.profile_id !== selectedProfileId).map(p => p.name);
+        $("who-summary").textContent = names.length
+            ? `Planning for ${selectedProfile ? selectedProfile.name : "you"} + ${names.join(", ")}. Their tastes and dietary needs count too.`
+            : "Planning just for you. Tick someone to plan for the whole table.";
+    }
+
+    function renderGroupChips() {
+        const box = $("group-chips");
+        box.replaceChildren();
+        const others = allProfiles.filter(p => p.profile_id !== selectedProfileId);
+        if (!others.length) {
+            box.appendChild(el("span", "hint", "No other profiles yet. Use “+ Add someone” to make one for a friend."));
+        }
+        others.forEach(p => {
+            const label = el("label");
+            const tick = el("input");
+            tick.type = "checkbox";
+            tick.checked = friendIds.has(p.profile_id);
+            tick.addEventListener("change", () => { tick.checked ? friendIds.add(p.profile_id) : friendIds.delete(p.profile_id); updateWho(); });
+            label.append(tick, avatarEl(p, "sm"), document.createTextNode(p.name));
+            box.appendChild(label);
+        });
+        updateWho();
+    }
+
+    function enterChat(profile) {
+        pageFriends = new Set(friendIds);
+        selectedProfile = profile;
+        selectedProfileId = profile.profile_id;
+        sessionId = null; // A new chat session starts with this selected profile.
+        lastPlanRequest = null;
+        lastShown = null;
+        chatHistory = [];
+        clearMap();
+        clearTrace();
+        setAskAbout(null);
+        lastRecs = [];
+        $("profile-screen").style.display = "none";
+        $("app").classList.remove("setup");
+        $("chat-screen").style.display = "block";
+        $("chat-title").textContent = `Welcome, ${profile.name}`;
+        $("active-profile-label").textContent = `Chatting as ${profile.name}`;
+        renderGroupChips();
+        renderMyProfile();
+        loadMyList();
+        $("messages").replaceChildren();
+        $("howto").open = !seenHowto();
+        const welcome = document.createElement("div");
+        welcome.className = "msg assistant";
+        welcome.textContent = `Hi ${profile.name}! Where are you headed, and when? Pick an example above or just type it.`;
+        $("messages").appendChild(welcome);
+        $("chat-status").textContent = "";
+        $("user-input").focus();
+    }
+
+    async function createProfile(event) {
+        event.preventDefault();
+        const button = $("create-profile-btn");
+        const mode = editorMode || "self";
+        button.disabled = true;
+        setStatus($("profile-status"), mode === "edit" ? "Saving changes..." : "Saving profile...");
+
+        const profile = {
+            name: $("profile-name").value.trim(),
+            cuisines: splitList($("cuisines").value),
+            budget: $("budget").value || "Any",
+            restrictions: splitList($("restrictions").value),
+            atmosphere: $("atmosphere").value.trim() || "Any",
+            dislikes: splitList($("dislikes").value),
+            avatar: editorAvatar
+        };
+
+        try {
+            const editing = mode === "edit";
+            const result = await readJson(await fetch(editing ? `/profiles/${encodeURIComponent(editingId)}` : "/profiles", {
+                method: editing ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(profile)
+            }));
+            const id = result.profile.profile_id;
+            closeEditor();
+            if (editing) {
+                await loadProfiles();
+                if (selectedProfileId === id) { selectedProfile = result.profile; renderMyProfile(); $("chat-title").textContent = `Welcome, ${result.profile.name}`; }
+                if (selectedProfileId) { renderGroupChips(); setStatus($("chat-status"), `Updated ${result.profile.name}'s profile.`); }
+                else setStatus($("profile-status"), `Updated ${result.profile.name}'s profile.`);
+            } else if (mode === "self") {
+                meId = id;
+                friendIds.delete(id);
+                await loadProfiles();
+                enterChat(result.profile);
+            } else {
+                friendIds.add(id);
+                await loadProfiles();
+                const added = `Added ${result.profile.name}. They're ticked as dining with you.`;
+                if (selectedProfileId) { renderGroupChips(); setStatus($("chat-status"), added); }   // added from inside the chat
+                else setStatus($("profile-status"), added);
+            }
+        } catch (error) {
+            setStatus($("profile-status"), `Could not save profile: ${error.message}`, true);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    // Light formatting for ForkCaster's explanations: paragraphs, "-" bullets, "1." lists, **bold**, "## " headings.
+    // Built from DOM nodes (never innerHTML), so nothing the model writes can inject markup.
+    function renderRich(box, text) {
+        const inline = (parent, s) => {
+            s.split(/(\*\*[^*]+\*\*)/).forEach(part => {
+                if (/^\*\*[^*]+\*\*$/.test(part)) parent.appendChild(el("strong", "", part.slice(2, -2)));
+                else if (part) parent.appendChild(document.createTextNode(part.replace(/\*([^*]+)\*/g, "$1")));
+            });
+        };
+        box.replaceChildren();
+        box.classList.add("rich");
+        let list = null, para = null;
+        const flush = () => { list = null; para = null; };
+        String(text || "").split("\n").forEach(raw => {
+            const line = raw.trim();
+            let m;
+            if (!line) { flush(); return; }
+            if ((m = line.match(/^#{1,4}\s+(.*)$/))) { flush(); const h = el("div", "md-h"); inline(h, m[1]); box.appendChild(h); return; }
+            if ((m = line.match(/^[-*•]\s+(.*)$/))) {
+                if (!list || list.tagName !== "UL") { list = el("ul"); box.appendChild(list); para = null; }
+                const li = el("li"); inline(li, m[1]); list.appendChild(li); return;
+            }
+            if ((m = line.match(/^\d+[.)]\s+(.*)$/))) {
+                if (!list || list.tagName !== "OL") { list = el("ol"); box.appendChild(list); para = null; }
+                const li = el("li"); inline(li, m[1]); list.appendChild(li); return;
+            }
+            list = null;
+            if (!para) { para = el("p"); box.appendChild(para); } else para.appendChild(document.createElement("br"));
+            inline(para, line);
+        });
+    }
+
+    function addMessage(role, text, isLoading = false) {
+        const div = document.createElement("div");
+        div.className = `msg ${role}` + (isLoading ? " loading" : "");
+        div.textContent = text;
+        $("messages").appendChild(div);
+        $("messages").scrollTop = $("messages").scrollHeight;
+        return div;
+    }
+
+    // ---- Memory files: what ForkCaster saved about this person in earlier sessions (one markdown file each).
+    async function loadMemory() {
+        const box = $("my-memory-items");
+        if (!selectedProfileId) { box.textContent = ""; $("my-memory-count").textContent = ""; return; }
+        try {
+            const data = await readJson(await fetch(`/profiles/${encodeURIComponent(selectedProfileId)}/memory`));
+            const items = data.memories || [];
+            $("my-memory-count").textContent = items.length ? `(${items.length})` : "";
+            box.textContent = "";
+            if (!items.length) { box.textContent = "Nothing remembered yet. Rate a place with a reason, or tell me something to remember."; return; }
+            // Grouped by kind, one small card per note: what it says, when it was saved, and a Forget button.
+            const KINDS = [["user", "🧑", "About you"], ["feedback", "💬", "Preferences and rules"],
+                           ["project", "🕘", "Request history"], ["reference", "📌", "Reference"]];
+            const asTitle = m => m.type === "project" ? nice(String(m.name || "").replace(/^(outing|request)\s+(\d{4}-\d{2}-\d{2}\s+)?/i, "")) : nice(m.name);
+            const nice = s => { const t = String(s || "").replace(/(?<!\d)[-_]+|[-_]+(?!\d)/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+            const saved = d => { const t = new Date(`${d}T12:00:00`); return isNaN(t) ? "" : `Saved ${t.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`; };
+            KINDS.forEach(([type, icon, title]) => {
+                const group = items.filter(m => m.type === type);
+                if (type === "project") group.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));      // newest request first
+                if (!group.length) return;
+                const section = el("div", "mem-group");
+                const head = el("div", "mem-head");
+                head.append(el("span", "mem-icon", icon), el("span", "", title), el("span", "mem-n", String(group.length)));
+                section.appendChild(head);
+                if (type === "project") {                                   // the request history is a timeline, newest first
+                    const line = el("div", "tl");
+                    group.forEach(m => {
+                        const item = el("div", "tl-item");
+                        const top = el("div", "tl-top");
+                        const when = saved(m.updated).replace(/^Saved /, "");
+                        top.appendChild(el("span", "tl-date", when));
+                        top.appendChild(el("span", "tl-title", asTitle(m)));
+                        const remove = el("button", "mem-forget", "Forget");
+                        remove.type = "button";
+                        remove.setAttribute("aria-label", `Forget ${m.name}`);
+                        remove.addEventListener("click", async () => {
+                            try {
+                                await readJson(await fetch(`/profiles/${encodeURIComponent(selectedProfileId)}/memory/${encodeURIComponent(m.file)}`, { method: "DELETE" }));
+                                loadMemory();
+                            } catch (error) { setStatus($("chat-status"), error.message, true); }
+                        });
+                        top.appendChild(remove);
+                        item.appendChild(top);
+                        const text = el("div", "tl-text");
+                        renderRich(text, String(m.text || "").split(/\n\s*\n/)[0]);            // the request and what was suggested; the "how to apply" line is for ForkCaster
+                        item.appendChild(text);
+                        if (m.stale) item.appendChild(el("span", "mem-stale", "may be out of date"));
+                        line.appendChild(item);
+                    });
+                    section.appendChild(line);
+                    box.appendChild(section);
+                    return;
+                }
+                const grid = el("div", "mem-grid");
+                group.forEach(m => {
+                    const card = el("div", "mem-card");
+                    const top = el("div", "mem-top");
+                    top.appendChild(el("div", "mem-name", asTitle(m)));
+                    const remove = el("button", "mem-forget", "Forget");
+                    remove.type = "button";
+                    remove.setAttribute("aria-label", `Forget ${m.name}`);
+                    remove.addEventListener("click", async () => {
+                        try {
+                            await readJson(await fetch(`/profiles/${encodeURIComponent(selectedProfileId)}/memory/${encodeURIComponent(m.file)}`, { method: "DELETE" }));
+                            loadMemory();
+                        } catch (error) { setStatus($("chat-status"), error.message, true); }
+                    });
+                    top.appendChild(remove);
+                    card.appendChild(top);
+                    const body = el("div", "mem-text");
+                    renderRich(body, m.text || "");                       // "**Why:**" and "**How to apply:**" become labeled lines
+                    card.appendChild(body);
+                    const foot = el("div", "mem-foot");
+                    const when = saved(m.updated);
+                    if (when) foot.appendChild(el("span", "mem-date", when));
+                    if (m.stale) foot.appendChild(el("span", "mem-stale", "may be out of date"));
+                    if (foot.children.length) card.appendChild(foot);
+                    grid.appendChild(card);
+                });
+                section.appendChild(grid);
+                box.appendChild(section);
+            });
+        } catch (error) {
+            box.textContent = `Could not load memories: ${error.message}`;
+        }
+    }
+
+    // ---- Ratings (1-10, like Beli): rate places from the last answer; the planner learns your taste from them.
+    async function loadMyList() {
+        loadMemory();
+        const box = $("my-list-items");
+        if (!selectedProfileId) { box.textContent = ""; return; }
+        try {
+            const rows = await readJson(await fetch(`/profiles/${encodeURIComponent(selectedProfileId)}/ratings`));
+            let learned = null;
+            try { learned = await readJson(await fetch(`/profiles/${encodeURIComponent(selectedProfileId)}/learned`)); } catch (e) { /* optional */ }
+            $("my-list-count").textContent = rows.length ? `(${rows.length})` : "";
+            box.textContent = "";
+            if (!rows.length) {
+                box.textContent = "Nothing rated yet. After you try a place, rate it from 1 to 10 and your favorites show up here, best first.";
+                return;
+            }
+            if (learned && (learned.loves.length || learned.avoids.length)) {
+                const taste = el("div", "taste");
+                const nice = (x) => `${x.name.replace(/_/g, " ")} (${x.count})`;
+                learned.loves.slice(0, 4).forEach(x => taste.appendChild(el("span", "chip love", `💚 ${nice(x)}`)));
+                learned.avoids.slice(0, 3).forEach(x => taste.appendChild(el("span", "chip avoid", `👎 ${nice(x)}`)));
+                box.appendChild(taste);
+            }
+            const ICONS = { restaurant: "🍽️", cafe: "☕", bar: "🍸", pub: "🍺", bakery: "🥐", fast_food: "🍔", ice_cream: "🍨", dessert_shop: "🍨", tea_shop: "🍵" };
+            rows.forEach((r, i) => {
+                const score = Number(r.rating);
+                const level = score >= 8 ? "" : score >= 6 ? " mid" : " low";
+                const card = el("div", "rank-card");
+                card.appendChild(el("div", "rank-num" + (i < 3 ? ` r${i + 1}` : ""), String(i + 1)));
+
+                const body = el("div");
+                body.appendChild(el("div", "rank-title", `${ICONS[r.kind] || "📍"} ${r.restaurant}`));
+                const meta = el("div", "rank-meta");
+                (r.cuisine || "").split(";").map(c => c.trim().replace(/_/g, " ")).filter(Boolean).slice(0, 2)
+                    .forEach(c => meta.appendChild(el("span", "chip", c)));
+                if (r.outdoor === "yes") meta.appendChild(el("span", "chip", "🌿 outdoor"));
+                if (meta.children.length) body.appendChild(meta);
+                card.appendChild(body);
+
+                card.appendChild(el("div", "rank-score" + level, score.toFixed(1)));
+                const bar = el("div", "rank-bar" + level);
+                const fill = el("span");
+                fill.style.width = `${Math.max(4, Math.min(100, score * 10))}%`;
+                bar.appendChild(fill);
+                card.appendChild(bar);
+                if (r.note) card.appendChild(el("div", "rank-note", `“${r.note}”`));
+
+                const remove = el("button", "rank-x", "✕");
+                remove.type = "button";
+                remove.title = "Remove this rating";
+                remove.setAttribute("aria-label", `Remove rating for ${r.restaurant}`);
+                remove.addEventListener("click", async () => {
+                    const q = new URLSearchParams({ restaurant: r.restaurant });
+                    if (r.osm_id) q.set("osm_id", r.osm_id);
+                    try {
+                        await readJson(await fetch(`/profiles/${encodeURIComponent(selectedProfileId)}/ratings?${q}`, { method: "DELETE" }));
+                        loadMyList();
+                    } catch (error) { setStatus($("chat-status"), error.message, true); }
+                });
+                card.appendChild(remove);
+                box.appendChild(card);
+            });
+        } catch (error) {
+            box.textContent = `Could not load your list: ${error.message}`;
+        }
+    }
+
+    function addFeedbackForm(places = [], preselect = -1, fallbackName = "") {
+        document.querySelectorAll(".feedback-panel").forEach(f => f.remove());
+        const panel = document.createElement("form");
+        panel.className = "feedback-panel";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Rate a place you've been";
+        panel.appendChild(heading);
+
+        const pickField = document.createElement("div");
+        pickField.className = "field";
+        const pickLabel = document.createElement("label");
+        pickLabel.textContent = "Which place?";
+        const pick = document.createElement("select");
+        places.forEach((p, i) => pick.add(new Option(p.name, String(i))));
+        pick.add(new Option("Another place (type its name)", "other"));
+        const nameInput = document.createElement("input");
+        nameInput.maxLength = 120;
+        nameInput.placeholder = "Name of the restaurant";
+        const syncName = () => { nameInput.style.display = pick.value === "other" ? "" : "none"; };
+        pick.addEventListener("change", syncName);
+        if (preselect >= 0 && preselect < places.length) pick.value = String(preselect);
+        else if (fallbackName) { pick.value = "other"; nameInput.value = fallbackName; }
+        syncName();
+        pickField.append(pickLabel, pick, nameInput);
+
+        const grid = document.createElement("div");
+        grid.className = "feedback-grid";
+
+        const ratingField = document.createElement("div");
+        ratingField.className = "field";
+        const ratingLabel = document.createElement("label");
+        const shown = document.createElement("strong");
+        shown.textContent = "7.5";
+        ratingLabel.append("Your rating (1\u201310): ", shown);
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = "1"; slider.max = "10"; slider.step = "0.5"; slider.value = "7.5";
+        slider.addEventListener("input", () => { shown.textContent = Number(slider.value).toFixed(1); });
+        ratingField.append(ratingLabel, slider);
+
+        const noteField = document.createElement("div");
+        noteField.className = "field";
+        const noteLabel = document.createElement("label");
+        noteLabel.textContent = "Why? (optional)";
+        const noteInput = document.createElement("input");
+        noteInput.maxLength = 500;
+        noteInput.placeholder = "e.g. Great pasta, too loud...";
+        noteField.append(noteLabel, noteInput);
+        grid.append(ratingField, noteField);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const saveButton = document.createElement("button");
+        saveButton.type = "submit";
+        saveButton.textContent = "Save rating";
+        actions.appendChild(saveButton);
+
+        const status = document.createElement("div");
+        status.className = "status";
+        status.setAttribute("role", "status");
+        status.setAttribute("aria-live", "polite");
+
+        pick.addEventListener("change", () => {      // another place: start the form fresh
+            noteInput.value = "";
+            nameInput.value = "";
+            slider.value = "7.5";
+            shown.textContent = "7.5";
+            status.textContent = "";
+            status.classList.remove("error");
+        });
+
+        panel.append(pickField, grid, actions, status);
+
+        panel.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!selectedProfileId) {
+                setStatus(status, "Select a profile before saving a rating.", true);
+                return;
+            }
+            const chosen = pick.value === "other" ? null : places[Number(pick.value)];
+            const name = chosen ? chosen.name : nameInput.value.trim();
+            if (!name) { setStatus(status, "Type the restaurant's name.", true); return; }
+
+            saveButton.disabled = true;
+            setStatus(status, "Saving...");
+            try {
+                await readJson(await fetch(`/profiles/${encodeURIComponent(selectedProfileId)}/ratings`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        restaurant: name,
+                        rating: Number(slider.value),
+                        osm_id: chosen ? chosen.osm_id : null,
+                        cuisine: chosen ? chosen.cuisine : null,
+                        kind: chosen ? chosen.kind : null,
+                        outdoor: chosen ? chosen.outdoor_seating : null,
+                        lat: chosen ? chosen.lat : null,
+                        lon: chosen ? chosen.lon : null,
+                        meal: lastPlanRequest ? lastPlanRequest.meal || null : null,
+                        when: lastPlanRequest ? lastPlanRequest.when || null : null,
+                        note: noteInput.value.trim()
+                    })
+                }));
+                setStatus(status, `Saved ${name}: ${Number(slider.value).toFixed(1)}/10. Future plans will use it.`);
+                loadMyList();
+            } catch (error) {
+                setStatus(status, `Could not save: ${error.message}`, true);
+            } finally {
+                saveButton.disabled = false;
+            }
+        });
+
+        $("messages").appendChild(panel);
+        $("messages").scrollTop = $("messages").scrollHeight;
+    }
+
+    // ---- Shortlist cards and the map
+    let map = null, mapLayer = null, pins = {};
+
+    function hoursParts(text) {
+        const [main, rest] = String(text || "").split(/\.\s*Listed hours:\s*/);
+        return { main: (main || "").replace(/\.$/, ""), rest: rest || "" };
+    }
+
+    function fact(icon, main, sub, cls = "") {
+        const row = el("div", "rc-fact " + cls);
+        if (icon) row.appendChild(el("span", "ic", icon));
+        const body = el("span");
+        body.appendChild(el("span", "main", main));
+        if (sub) body.appendChild(el("span", "sub", sub));
+        row.appendChild(body);
+        return row;
+    }
+
+    function linkTo(url, label) {
+        const a = el("a", "", label);
+        a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.addEventListener("click", e => e.stopPropagation());
+        return a;
+    }
+
+    function placeCard(c) {
+        const card = el("article", "rcard");
+        card.dataset.rank = c.rank;
+        card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-pressed", "false");
+
+        const top = el("div", "rc-top");
+        top.appendChild(el("div", "rc-rank", String(c.rank)));
+        const title = el("div", "rc-title");
+        title.appendChild(el("div", "rc-name", c.name));
+        if (c.address) title.appendChild(el("div", "rc-addr", c.address));
+        top.appendChild(title);
+        if (c.distance_m != null) top.appendChild(el("div", "rc-dist", c.distance_m >= 1000 ? `${(c.distance_m / 1000).toFixed(1)} km` : `${c.distance_m} m`));
+        card.appendChild(top);
+
+        if (c.why) card.appendChild(el("p", "rc-why", c.why));
+        const tags = el("div", "rc-tags");
+        if (c.cuisine) tags.appendChild(el("span", "chip", c.cuisine));          // no chip when the map has no cuisine tag
+        if (c.kind) tags.appendChild(el("span", "chip", c.kind));
+        card.appendChild(tags);
+
+        const facts = el("div", "rc-facts");
+        const hrs = hoursParts(c.hours);
+        const open = /^open/i.test(hrs.main);
+        facts.appendChild(fact("🕒", hrs.main || "Hours not listed", hrs.rest ? `Listed hours: ${hrs.rest}` : "", open ? "ok" : "warn"));
+        if (c.diet) facts.appendChild(fact("🥗", c.diet, "", /not listed|unknown|ask/i.test(c.diet) ? "warn" : "ok"));
+        if (c.outdoor) facts.appendChild(fact("🌿", `Outdoor: ${c.outdoor}`));
+        (c.evidence || []).forEach(e => facts.appendChild(fact("📝", e)));
+        if (c.taste) facts.appendChild(fact("✨", `Your taste: ${c.taste}`, "", "taste"));
+        if (c.health) {
+            const row = fact("", "", "");
+            if (c.grade) row.querySelector(".main").appendChild(el("span", "grade " + c.grade, c.grade));
+            row.querySelector(".main").appendChild(document.createTextNode(c.health));
+            facts.appendChild(row);
+        }
+        card.appendChild(facts);
+
+        const foot = el("div", "rc-foot");
+        if (c.maps_url) foot.appendChild(linkTo(c.maps_url, "Open in Google Maps ↗"));
+        if (c.website && /^https?:\/\//i.test(c.website)) foot.appendChild(linkTo(c.website, "Website ↗"));
+        card.appendChild(foot);
+
+        const actions = el("div", "rc-actions");
+        const rate = el("button", "", "⭐ Rate this place");
+        rate.type = "button";
+        rate.addEventListener("click", e => { e.stopPropagation(); rateFromCard(c); });
+        const ask = el("button", "alt", "💬 Ask about it");
+        ask.type = "button";
+        ask.addEventListener("click", e => { e.stopPropagation(); askAboutCard(c); });
+        actions.append(rate, ask);
+        card.appendChild(actions);
+        card.appendChild(el("div", "rc-hint", "Click the card to rate it or ask about it."));
+        card.addEventListener("click", () => selectCard(c, card));
+        card.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === card) { e.preventDefault(); selectCard(c, card); } });
+        card.addEventListener("mouseenter", () => highlight(c.rank, true));
+        card.addEventListener("mouseleave", () => highlight(c.rank, false));
+        return card;
+    }
+
+    let lastRecs = [];          // the raw picks from the last shortlist (they carry what a rating needs)
+    let askAbout = null;        // the place the next question is about
+
+    function selectCard(c, card) {
+        const was = card.classList.contains("sel");
+        document.querySelectorAll(".rcard.sel").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); });
+        if (was) return;
+        card.classList.add("sel");
+        card.setAttribute("aria-pressed", "true");
+        const pin = pins[c.rank];
+        if (pin && map && c.lat != null) { map.panTo([c.lat, c.lon]); if (pin.openPopup) pin.openPopup(); }
+    }
+
+    function rateFromCard(c) {
+        const index = lastRecs.findIndex(r => r.osm_id === c.osm_id);
+        addFeedbackForm(lastRecs, index, c.name);
+    }
+
+    const DEFAULT_PLACEHOLDER = "e.g. Dinner for 4 in the East Village Friday at 7pm";
+    function setAskAbout(name) {
+        askAbout = name;
+        $("ask-chip").classList.toggle("on", !!name);
+        $("ask-chip-name").textContent = name || "";
+        $("user-input").placeholder = name ? `Ask anything about ${name}…` : DEFAULT_PLACEHOLDER;
+    }
+
+    function askAboutCard(c) {
+        setAskAbout(c.name);
+        document.querySelectorAll(".msg.askcard").forEach(m => m.remove());          // only the latest card, never a stack of them
+        const card = addMessage("assistant", "");
+        card.classList.add("askcard");
+        const title = el("div", "ask-title", "Quick questions about ");
+        title.appendChild(el("strong", "", c.name));
+        card.appendChild(title);
+        const row = el("div", "suggest");
+        ["What's on the menu?", "Does it work for my dietary needs?", "Is it open late?", "Is it good for a group?"].forEach(q => {
+            const b = el("button", "", q);
+            b.type = "button";
+            b.addEventListener("click", () => { card.remove(); $("user-input").value = q; send(); });      // the question appears as your message
+            row.appendChild(b);
+        });
+        card.appendChild(row);
+        $("messages").scrollTop = $("messages").scrollHeight;
+        $("user-input").focus();
+    }
+
+    function renderShortlist(box, view) {
+        box.replaceChildren();
+        box.className = "msg assistant shortlist";
+        box.appendChild(el("div", "sl-head", view.heading));
+        const list = el("div", "rcards");
+        view.cards.forEach(c => list.appendChild(placeCard(c)));
+        box.appendChild(list);
+        if ((view.notes || []).length) {
+            const notes = el("div", "sl-notes");
+            notes.appendChild(el("strong", "", "Good to know"));
+            const ul = el("ul");
+            view.notes.forEach(n => ul.appendChild(el("li", "", n)));
+            notes.appendChild(ul);
+            box.appendChild(notes);
+        }
+        const credit = el("div", "sl-credit", "Place data: © OpenStreetMap contributors. No ratings or reviews are available. ");
+        const rateAny = el("a", "", "Rate a place you've tried");
+        rateAny.href = "#"; rateAny.addEventListener("click", e => { e.preventDefault(); addFeedbackForm(lastRecs, -1); });
+        credit.appendChild(rateAny);
+        box.appendChild(credit);
+        showMap(view);
+    }
+
+    function highlight(rank, on) {
+        const pin = pins[rank];
+        if (pin && pin.getElement()) pin.getElement().firstChild.classList.toggle("hl", on);
+        document.querySelectorAll(`.rcard[data-rank="${rank}"]`).forEach(c => c.classList.toggle("hl", on && c.matches(":not(:hover)")));
+    }
+
+    function clearMap() {
+        $("map-card").hidden = true;
+        if (mapLayer) mapLayer.clearLayers();
+        pins = {};
+    }
+
+    function showMap(view) {
+        const withPoints = (view.cards || []).filter(c => c.lat != null && c.lon != null);
+        if (!withPoints.length) { clearMap(); return; }
+        $("map-card").hidden = false;
+        if (!window.L) { $("map").hidden = true; $("map-note").hidden = false; return; }
+        $("map").hidden = false; $("map-note").hidden = true;
+        if (!map) {
+            map = L.map("map", { scrollWheelZoom: false, zoomControl: true });
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
+            mapLayer = L.layerGroup().addTo(map);
+        }
+        map.invalidateSize();
+        mapLayer.clearLayers();
+        pins = {};
+        const points = [];
+        const origin = view.origin;
+        if (origin && origin.lat != null && origin.lon != null) {
+            const o = L.marker([origin.lat, origin.lon], { icon: L.divIcon({ className: "", html: '<div class="pin origin">start</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: -500 });
+            o.bindTooltip(origin.name || "Where you searched");
+            o.addTo(mapLayer);
+            points.push([origin.lat, origin.lon]);
+        }
+        withPoints.forEach(c => {
+            const m = L.marker([c.lat, c.lon], { icon: L.divIcon({ className: "", html: `<div class="pin">${c.rank}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) });
+            const pop = el("div");
+            pop.appendChild(el("strong", "", `${c.rank}. ${c.name}`));
+            if (c.maps_url) { pop.appendChild(el("br")); pop.appendChild(linkTo(c.maps_url, "Open in Google Maps ↗")); }
+            m.bindPopup(pop);
+            m.on("mouseover", () => document.querySelectorAll(`.rcard[data-rank="${c.rank}"]`).forEach(x => x.classList.add("hl")));
+            m.on("mouseout", () => document.querySelectorAll(`.rcard[data-rank="${c.rank}"]`).forEach(x => x.classList.remove("hl")));
+            m.on("click", () => { const card = [...document.querySelectorAll(`.rcard[data-rank="${c.rank}"]`)].pop(); if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+            m.addTo(mapLayer);
+            pins[c.rank] = m;
+            points.push([c.lat, c.lon]);
+        });
+        map.fitBounds(points, { padding: [28, 28], maxZoom: 16 });
+    }
+
+    // ---- Behind the scenes: the fan-out timeline and every tool call, one block per question
+    let traceTurns = 0;
+    const STAGE_TITLES = {
+        "Memory": "Memory", "Gatekeeper": "Gatekeeper (orchestrator)", "Discuss": "Discuss agent",
+        "Stage 1": "Stage 1 · three specialists work at the same time", "Website reading": "Website reading",
+        "Stage 2": "Stage 2 · specialists read the websites at the same time", "Critic": "Critic",
+        "Writer": "Writer", "Reviewer": "Reviewer"
+    };
+    const fmtMs = ms => ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
+
+    function renderFanout(spans) {
+        const box = el("div", "fan");
+        if (!spans || !spans.length) return box;
+        const total = Math.max(...spans.map(s => s.end), 1);
+        const ordered = [...spans].sort((a, b) => a.start - b.start || a.end - b.end);
+        const groups = [];
+        ordered.forEach(s => {
+            const last = groups[groups.length - 1];
+            if (last && last.stage === s.stage) last.spans.push(s); else groups.push({ stage: s.stage, spans: [s] });
+        });
+        groups.forEach(g => {
+            const parallel = g.spans.length > 1 && g.spans.every(s => s.parallel);
+            const wrap = el("div", "fan-group" + (parallel ? " par" : ""));
+            wrap.appendChild(el("div", "fan-title", (parallel ? "⚡ " : "") + (STAGE_TITLES[g.stage] || g.stage)));
+            g.spans.forEach(s => {
+                const row = el("div", "fan-row");
+                row.appendChild(el("div", "fan-label", s.agent));
+                const track = el("div", "fan-track");
+                const bar = el("div", "fan-bar");
+                bar.style.left = `${(s.start / total) * 100}%`;
+                bar.style.width = `${Math.max(((s.end - s.start) / total) * 100, 0.8)}%`;
+                bar.title = s.detail || s.agent;
+                track.appendChild(bar);
+                row.appendChild(track);
+                row.appendChild(el("div", "fan-ms", fmtMs(s.end - s.start)));
+                wrap.appendChild(row);
+            });
+            if (parallel) {
+                const wall = Math.max(...g.spans.map(s => s.end)) - Math.min(...g.spans.map(s => s.start));
+                const sum = g.spans.reduce((a, s) => a + (s.end - s.start), 0);
+                wrap.appendChild(el("div", "fan-sum", `${g.spans.length} agents in parallel: ${fmtMs(wall)} on the clock, ${fmtMs(sum)} of work if they had run one after another.`));
+            }
+            box.appendChild(wrap);
+        });
+        return box;
+    }
+
+    function addTrace(question, data) {
+        const calls = data.tool_calls || [], spans = data.timeline || [];
+        if (!calls.length && !spans.length) return;
+        traceTurns += 1;
+        const turn = el("div", "trace-turn");
+        const head = el("h4");
+        head.appendChild(document.createTextNode(`Turn ${traceTurns}`));
+        const route = data.route === "discuss" ? "discuss agent" : data.route === "about" ? "about agent" : data.status === "clarify" ? "asked you a question" : "planning team";
+        head.appendChild(el("span", "route", route));
+        head.appendChild(el("span", "q", `“${question.length > 90 ? question.slice(0, 87) + "…" : question}”`));
+        turn.appendChild(head);
+        if (spans.length) {
+            turn.appendChild(el("div", "trace-sub", "Agents and fan-out"));
+            turn.appendChild(renderFanout(spans));
+        }
+        if (calls.length) {
+            turn.appendChild(el("div", "trace-sub", "Activity"));
+            const feed = el("ul", "activity-feed");
+            calls.forEach(call => {
+                const li = el("li");
+                li.appendChild(el("span", "agent", (call.agent || call.name) + " "));
+                li.appendChild(document.createTextNode(call.summary || call.action || ""));
+                feed.appendChild(li);
+            });
+            turn.appendChild(feed);
+
+            const work = el("details", "show-work");
+            work.appendChild(el("summary", "", `Show its work · ${calls.length} agent step${calls.length === 1 ? "" : "s"}`));
+            const detail = el("div", "work-detail");
+            const show = v => typeof v === "string" ? v : JSON.stringify(v, null, 2);
+            calls.forEach((call, i) => {
+                const item = el("div", "work-call");
+                item.appendChild(el("h5", "", `${i + 1}. ${call.agent || call.name}${call.action ? " — " + call.action : ""}`));
+                item.appendChild(el("strong", "", "Arguments"));
+                item.appendChild(el("pre", "", show(call.args ?? {})));
+                item.appendChild(el("strong", "", "Result"));
+                item.appendChild(el("pre", "", show(call.result ?? "No result recorded.")));
+                detail.appendChild(item);
+            });
+            work.appendChild(detail);
+            turn.appendChild(work);
+        }
+        const u = data.usage;
+        if (u && (u.input_tokens || u.output_tokens)) {
+            turn.appendChild(el("div", "fan-sum", `Model use: ${u.requests || "?"} calls, ${u.input_tokens} tokens in, ${u.output_tokens} tokens out.`));
+        }
+        $("trace-items").prepend(turn);
+        $("trace-count").textContent = `(${traceTurns})`;
+    }
+
+    function clearTrace() {
+        traceTurns = 0;
+        $("trace-items").replaceChildren();
+        $("trace-count").textContent = "";
+    }
+
+    // Questions can be about any place listed for this search, not only the latest answer: after "more options" the earlier
+    // places stay in what the page sends back (marked earlier, ranked after the new ones). A different search forgets them.
+    function mergeShown(fresh, request) {
+        const seen = new Set((request && request.seen_ids) || []);
+        const now = new Set(fresh.places.map(p => p.osm_id));
+        const older = ((lastShown && lastShown.places) || []).filter(p => seen.has(p.osm_id) && !now.has(p.osm_id));
+        const places = [...fresh.places, ...older.map((p, i) => ({ ...p, rank: fresh.places.length + i + 1, earlier: true }))].slice(0, 15);
+        return { ...fresh, places };
+    }
+
+    async function send() {
+        const text = $("user-input").value.trim();
+        if (!text || !selectedProfileId) return;
+
+        $("user-input").value = "";
+        $("howto").open = false;
+        markHowtoSeen();
+        $("send-btn").disabled = true;
+        const asked = askAbout;
+        setAskAbout(null);
+        addMessage("user", text);
+        const loading = addMessage("assistant", "Thinking...", true);
+        let keepTop = null;                           // a shortlist is read from its top, not scrolled to its bottom
+        setStatus($("chat-status"), "");
+
+        try {
+            const planMode = true;
+            const memberIds = [...friendIds].filter(id => id !== selectedProfileId);
+            const groupIds = [...new Set([selectedProfileId, ...memberIds])];
+            const response = await fetch("/plan", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: asked ? `About ${asked}: ${text}` : text, profile_ids: groupIds, previous: lastPlanRequest, shown: lastShown, history: chatHistory.slice(-6) })
+            });
+            const data = await readJson(response);
+            if ((data.added_profiles || []).length) {                  // "I'm dining with Jude": the table grows, like ticking Jude
+                data.added_profiles.forEach(p => friendIds.add(p.id));
+                renderGroupChips();
+                setStatus($("chat-status"), `Added ${data.added_profiles.map(p => p.name).join(" and ")} to your table.`);
+            }
+            if (data.session_id) sessionId = data.session_id;
+            if (planMode && data.request) lastPlanRequest = data.request;
+            if (planMode && data.shown) lastShown = mergeShown(data.shown, data.request);
+            if (planMode) chatHistory.push({ role: "user", text: asked ? `About ${asked}: ${text}` : text }, { role: "assistant", text: data.response || "" });
+            if (data.memory && data.memory.written && Object.keys(data.memory.written).length) loadMemory();
+
+            addTrace(text, data);
+
+            if (data.status === "ok" && data.view && (data.view.cards || []).length) {
+                renderShortlist(loading, data.view);
+                keepTop = loading;
+            } else {
+                if (data.route === "about") renderRich(loading, data.response);     // explanations: bullets and bold labels
+                else loading.textContent = data.response || "I couldn't generate a response.";
+                if ((data.choices || []).length) {                     // a clarifying question with quick answers
+                    const row = el("div", "suggest");
+                    data.choices.forEach(q => {
+                        const b = el("button", "", q);
+                        b.type = "button";
+                        b.addEventListener("click", () => { $("user-input").value = q; send(); });
+                        row.appendChild(b);
+                    });
+                    loading.appendChild(row);
+                }
+                if ((data.new_profile_names || []).length) {           // "add Sam": no saved Sam, so offer to create the profile
+                    const row = el("div", "suggest");
+                    data.new_profile_names.forEach(n => {
+                        const b = el("button", "", `Create a profile for ${n}`);
+                        b.type = "button";
+                        b.addEventListener("click", () => openEditor("friend", { name: n }));
+                        row.appendChild(b);
+                    });
+                    loading.appendChild(row);
+                }
+                loading.classList.remove("loading");
+            }
+            if (planMode && data.status === "ok" && data.recommendations) lastRecs = data.recommendations;
+        } catch (error) {
+            loading.textContent = `Sorry, something went wrong: ${error.message}`;
+            loading.classList.remove("loading");
+            setStatus($("chat-status"), error.message, true);
+        } finally {
+            $("send-btn").disabled = false;
+            $("user-input").focus();
+            if (keepTop) keepTop.scrollIntoView({ block: "start" });
+            else $("messages").scrollTop = $("messages").scrollHeight;
+        }
+    }
+
+    $("profile-form").addEventListener("submit", createProfile);
+    $("cancel-editor-btn").addEventListener("click", closeEditor);
+    $("path-me").addEventListener("click", () => openEditor("self"));
+    $("path-friend").addEventListener("click", () => openEditor("friend"));
+    $("start-btn").addEventListener("click", startPlanning);
+    document.querySelectorAll(".quick button").forEach(b => b.addEventListener("click", () => toggleQuick(b)));
+    $("send-btn").addEventListener("click", send);
+    $("ask-chip-x").addEventListener("click", () => setAskAbout(null));
+    $("user-input").addEventListener("keydown", event => {
+        if (event.key === "Enter") send();
+    });
+
+    function backToProfiles() {
+        if (pageFriends) { friendIds = pageFriends; pageFriends = null; }
+        meId = null;                              // switching profile means choosing who you are again
+        selectedProfileId = null;
+        selectedProfile = null;
+        sessionId = null;
+        lastPlanRequest = null;
+        lastShown = null;
+        chatHistory = [];
+        clearMap();
+        clearTrace();
+        setAskAbout(null);
+        lastRecs = [];
+        $("chat-screen").style.display = "none";
+        $("profile-screen").style.display = "block";
+        $("app").classList.add("setup");
+        closeEditor();
+        loadProfiles();
+    }
+
+    $("switch-profile-btn").addEventListener("click", () => backToProfiles());
+    $("add-friend-btn").addEventListener("click", () => openEditor("friend"));          // a dialog over the chat, not the set-up page
+    $("profile-dialog").addEventListener("close", () => { editorMode = null; editingId = null; });
+    $("profile-dialog").addEventListener("click", (event) => { if (event.target === $("profile-dialog")) closeEditor(); });
+    $("examples").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        $("user-input").value = b.textContent.trim();
+        $("user-input").focus();
+    }));
+
+    loadProfiles();
+</script>
+</body>
 </html>

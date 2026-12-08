@@ -1,0 +1,15 @@
+.venv
+__pycache__
+data/*.pbf
+.git
+.pytest_cache
+data/yelp/
+data/*.zip
+data/DOHMH*.csv
+data/*.csv
+data/*.tmp*
+tests
+scripts
+.venv
+*.db
+memory/

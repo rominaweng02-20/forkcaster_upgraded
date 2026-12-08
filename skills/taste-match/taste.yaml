@@ -1,0 +1,80 @@
+# How ForkCaster guesses whether a group will like a place from the places its members rated before
+# (1-10, like Beli). Edit freely; no code change. How many ranking points the guess is worth is in
+# ranking.yaml under "taste".
+
+neutral: 5.5            # a 5.5 says nothing; above is a plus, below is a minus
+scale: 4.5              # distance from neutral to the best or worst rating
+prior: 0.5              # shrinks the guess toward "no opinion" when evidence is thin
+min_similarity: 0.2     # total similarity needed before a guess is made at all
+
+# How alike two places are. A guess needs a PRIMARY signal (same cuisine, a specific kind like pub or cafe,
+# or something the person wrote in their note that this place has). Supporting signals only add to a primary
+# one. "Both are restaurants" or "both have a patio" alone is not a reason to say two places are alike.
+similarity:
+  cuisine: 0.65         # primary: overlap of the cuisine tags
+  kind: 0.25            # primary: both pubs, both cafes... (not for the generic kinds below)
+  note: 0.30            # primary: the note says why they liked it, and this place has that (note_themes)
+  outdoor: 0.10         # supporting: both have outdoor seating
+  area: 0.10            # supporting: the rated place is near this one
+  meal: 0.10            # supporting: both were dinners, both brunches...
+generic_kinds: [restaurant]   # too common to mean anything on their own
+area_radius_m: 800
+same_name: 0.8          # a chain you rated elsewhere
+same_place_weight: 3    # the exact same place counts this many times over a merely similar one
+
+# A place someone rated this low is dropped from future plans; this high is called a favorite.
+avoid_at_or_below: 3
+favorite_at_or_above: 8
+
+# A guess shows up in the answer only when it is at least this strong (0 to 1).
+mention_at: 0.15
+
+# Words in a rating note that say WHY it was liked, and what a new place must have for that reason to carry over.
+# {liked} becomes "you liked" (one person) or "<name> liked" (a group) when the line is shown. The note itself is never quoted.
+note_themes:
+  outdoor:
+    words: [patio, outdoor, outside, sidewalk, terrace, garden, rooftop, al fresco, fresh air]
+    has: outdoor_seating
+    phrase: also has outdoor seating, which {liked} there
+  italian:
+    words: [pasta, risotto, gnocchi, lasagna]
+    cuisines: [italian]
+    phrase: also Italian, which {liked} there
+  pizza:
+    words: [pizza, slice, calzone]
+    cuisines: [pizza]
+    phrase: also serves pizza, which {liked} there
+  japanese:
+    words: [sushi, sashimi, udon, tempura]
+    cuisines: [japanese, sushi]
+    phrase: also serves Japanese food, which {liked} there
+  ramen:
+    words: [ramen]
+    cuisines: [ramen, noodle]
+    phrase: also serves ramen, which {liked} there
+  mexican:
+    words: [taco, tacos, burrito, guac, guacamole, enchilada, margarita]
+    cuisines: [mexican, tex-mex]
+    phrase: also Mexican, which {liked} there
+  curry:
+    words: [curry, tikka, naan, pad thai]
+    cuisines: [indian, thai]
+    phrase: also serves Indian or Thai food, which {liked} there
+  chinese:
+    words: [dumpling, dumplings, dim sum, noodles, hot pot]
+    cuisines: [chinese, dim sum, noodle]
+    phrase: also Chinese, which {liked} there
+  burger:
+    words: [burger, burgers, fries]
+    cuisines: [burger, american]
+    phrase: also serves burgers, which {liked} there
+  coffee:
+    words: [coffee, espresso, latte, matcha]
+    cuisines: [coffee shop, coffee]
+    kinds: [cafe]
+    phrase: also a coffee spot, which {liked} there
+  dessert:
+    words: [dessert, gelato, ice cream, cake, pastry, pastries, cookie]
+    cuisines: [ice cream, dessert, bakery, cake, gelato]
+    kinds: [bakery, ice_cream, dessert_shop]
+    phrase: also serves dessert, which {liked} there

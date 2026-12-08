@@ -1,0 +1,63 @@
+# What to look for on a restaurant's own website, and how politely to fetch it. Edit freely.
+
+fetch:
+  max_sites_per_run: 16         # the planner checks the best places that have a website
+  max_pages_per_site: 3         # homepage plus up to two menu or events pages
+  timeout_s: 6
+  run_budget_s: 40              # all sites together; a slow site is skipped, never waited on, and never stops the plan
+  max_bytes: 400000             # per page; the rest is ignored
+  cache_ttl_hours: 24
+  error_cache_ttl_hours: 1      # a site that timed out or refused is not retried within the hour
+  user_agent: ForkCaster-class-project/1.0 (course project; respects robots.txt)
+  link_words: [menu, food, dinner, lunch, brunch, private, event, party, parties, group, reserv, patio, outdoor, dining]
+
+# Words that count as evidence for each topic. A mention is a lead, not a guarantee, so answers
+# quote the sentence and say "the website mentions".
+topics:
+  vegetarian: [vegetarian, veggie, plant-based, plant based, meatless]
+  vegan: [vegan, plant-based, plant based]
+  gluten_free: [gluten free, gluten-free, gluten friendly, gluten-friendly]
+  halal: [halal]
+  kosher: [kosher]
+  outdoor: [patio, outdoor seating, outdoor dining, outdoor tables, garden, rooftop, sidewalk, al fresco, backyard, courtyard, terrace]
+  romantic: [romantic, candlelit, candle-lit, date night, intimate]
+  cozy: [cozy, cosy, intimate, warm and inviting]
+  lively: [lively, buzzing, vibrant, energetic, bustling, festive]
+  quiet: [quiet, relaxed, calm, low-key, laid-back, laid back]
+  live_music: [live music, live band, live dj, live jazz, jazz night, karaoke night]
+  groups: [private dining, private event, private room, private party, large party, large parties, large group, groups of, buyout, banquet, group reservation, big group]
+
+# Adjectives like these appear all over marketing copy ("a vibrant neighborhood", "vibrant brushstrokes"), so
+# they only count as evidence when the same sentence is about the room: it also has one of the context words.
+needs_context: [romantic, intimate, cozy, cosy, lively, buzzing, vibrant, energetic, bustling, festive, quiet, relaxed, calm, low-key, laid-back, laid back]
+context_words: [atmosphere, ambiance, ambience, vibe, setting, dining room, room, space, decor, interior, lounge, crowd, hangout]
+
+# ...and a sentence about the neighbourhood, an artist, a cause or the owner's story is not about the room.
+off_topic_words: [neighborhood, neighbourhood, community, businesses, business, painter, painting, paintings, artist, artists, gallery, brushstroke, brushstrokes, exhibit, exhibition, museum, history, founded, founder, mission, donate, charity]
+
+# Which vibe words the Atmosphere specialist looks for, by occasion and by meal.
+vibes:
+  by_occasion:
+    date_night: [romantic, cozy, quiet]
+    anniversary: [romantic, quiet]
+    birthday: [lively]
+    group_meal: [lively]
+    milestone: [lively, romantic]
+    family: [quiet]
+    work_session: [quiet]
+  by_meal:
+    drinks: [lively, live_music]
+    dessert: [cozy]
+
+# A keyword with one of these just before it is not evidence ("no vegan options").
+negations: [no, not, without, never, isn't, aren't, don't, doesn't, unfortunately, sorry, cannot, can't]
+negation_window_words: 4
+
+# A snippet containing one of these is a customer review or a feed, not the restaurant's own words.
+noise_words: [read more, reviews, review by, yelp, tripadvisor, google review, testimonial]
+
+# A snippet with this many prices or more is a menu dump ("$16 Chicken $17 Pulled Pork ..."), not a sentence about the place.
+max_prices_in_snippet: 1
+
+snippet_chars: 170
+max_snippets_per_topic: 2

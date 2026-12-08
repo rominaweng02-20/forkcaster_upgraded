@@ -1,0 +1,10 @@
+# How health inspection results change a place's ranking. Edit freely.
+stale_after_days: 548          # a record older than this is flagged "inspection is old"
+closed_exclude_days: 120       # closed by the health department this recently: drop the place
+rank_adjust:                   # points added to the ranking score (scores run 0-100)
+  A: 3
+  B: -5
+  C: -15
+  ungraded: 0                  # inspected but no letter grade yet
+  unknown: 0                   # no matching record: not a bad sign by itself
+  closed_by_dohmh: -30         # closed at the last visit but past the exclusion window

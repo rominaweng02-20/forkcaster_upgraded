@@ -1,10 +1,14 @@
 """The tools the harness can run, and the JSON that describes them to the model."""
 
 import json
+import os
 
 import requests
 
 import math
+
+import occasion_profiles
+import osm_index
 
 # Open-Meteo, Nominatim and Overpass is free and needs no API key.
 GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
@@ -12,6 +16,18 @@ FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 HEADERS = {"User-Agent": "dont-know-what-to-eat-project/0.1 (rw2748@columbia.edu)"}
+
+
+# Public Overpass servers, tried in order. Only used when there is no local index.
+OVERPASS_URLS = [
+    OVERPASS_URL,
+    "https://overpass.kumi.systems/api/interpreter",
+]
+
+
+def _online_fallback() -> bool:
+    """Tools may call Nominatim/Overpass when the local index misses. Set FORKCASTER_ONLINE_FALLBACK=0 to forbid."""
+    return os.environ.get("FORKCASTER_ONLINE_FALLBACK", "1") != "0"
 
 
 # Maps the category the model picks to an OpenStreetMap tag.
@@ -42,82 +58,15 @@ CATEGORY_TAGS = {
     "food_court": ("amenity", "food_court"), 
 }
 
-CUISINE_ALIASES = {
-    "italian": ["italian", "pizza", "pasta"],
-    "pizza": ["pizza"],
-    "chinese": ["chinese", "dim_sum", "noodle"],
-    "japanese": ["japanese", "sushi", "ramen"],
-    "sushi": ["sushi"],
-    "ramen": ["ramen"],
-    "korean": ["korean"],
-    "thai": ["thai"],
-    "vietnamese": ["vietnamese", "pho"],
-    "indian": ["indian"],
-    "mexican": ["mexican", "tacos"],
-    "mediterranean": ["mediterranean", "greek", "turkish", "lebanese"],
-    "american": ["american", "burger", "steak_house"],
-    "burger": ["burger"],
-    "french": ["french"],
-    "seafood": ["seafood", "fish"],
-    "vegetarian": ["vegetarian", "vegan"],
-    "coffee": ["coffee_shop", "coffee"],
-    "bakery": ["bakery", "pastry", "cake"],
-}
+# Occasion profiles, criterion rules and cuisine aliases live in
+# skills/occasion-scoring/profiles.yaml. This module only reads them.
+OCCASION_PROFILES = occasion_profiles.occasions()
+CUISINE_ALIASES = occasion_profiles.cuisines()
+_to_int = occasion_profiles.to_int
+_normalize_occasions = occasion_profiles.normalize_occasions
+_build_profile = occasion_profiles.build_profile
+_eval_criterion = occasion_profiles.evaluate
 
-CRITERION_HELP = {
-    "kind_fits": "Type of place suits the occasion",
-    "walkable": "Within walking distance (stricter when rainy)",
-    "wifi": "Has Wi-Fi",
-    "outdoor_seating": "Has outdoor seating",
-    "indoor": "Is an indoor venue (matters when rainy)",
-    "wheelchair": "Wheelchair accessible",
-    "large_party": "Capacity fits the group (rarely tagged, so often unknown)",
-    "reservations": "Takes reservations (important for celebrations)",
-
-}
-
-OCCASION_PROFILES = {
-    "date_night": {
-        "criteria": {"kind_fits": 4, "walkable": 2, "outdoor_seating": 2},
-        "kinds": ["cafe", "bar", "pub", "restaurant", "ice_cream"],
-        "categories": ["cafe", "bar", "dessert_shop"],
-    },
-    "work_session": {
-        "criteria": {"wifi": 4, "kind_fits": 3, "walkable": 1},
-        "kinds": ["cafe", "library", "coworking"],
-        "categories": ["cafe", "work_spot"],
-    },
-    "group_meal": {
-        "criteria": {"large_party": 4, "kind_fits": 3, "wheelchair": 1, "walkable": 1},
-        "kinds": ["restaurant", "pub", "bar", "fast_food"],
-        "categories": ["restaurant", "bar"],
-    },
-    "rainy_day": {
-        "criteria": {"indoor": 4, "walkable": 3, "kind_fits": 1},
-        "kinds": ["cafe", "library", "restaurant", "bakery", "cinema", "books"],
-        "categories": ["cafe", "work_spot", "bakery"],
-    },
-    "family": {
-        "criteria": {"kind_fits": 3, "walkable": 2, "wheelchair": 2, "outdoor_seating": 1},
-        "kinds": ["restaurant", "ice_cream", "cafe", "park"],
-        "categories": ["restaurant", "dessert_shop", "park"],
-    },
-    "anniversary": {
-        "criteria": {"kind_fits": 4, "reservations": 3, "outdoor_seating": 1, "walkable": 1},
-        "kinds": ["restaurant", "bar", "cafe"],
-        "categories": ["restaurant", "bar", "dessert_shop"],
-    },
-    "birthday": {
-        "criteria": {"kind_fits": 3, "reservations": 2, "large_party": 3, "wheelchair": 1, "walkable": 1},
-        "kinds": ["restaurant", "pub", "bar", "ice_cream"],
-        "categories": ["restaurant", "bar", "bakery", "dessert_shop"],
-    },
-    "milestone": {
-        "criteria": {"kind_fits": 3, "reservations": 3, "large_party": 3, "wheelchair": 1},
-        "kinds": ["restaurant", "bar", "pub"],
-        "categories": ["restaurant", "bar"],
-    },
-}
 
 
 def _distance_m(lat1, lon1, lat2, lon2) -> int:
@@ -129,7 +78,26 @@ def _distance_m(lat1, lon1, lat2, lon2) -> int:
     return round(2 * r * math.asin(math.sqrt(a)))
 
 def geocode_location(place_name: str) -> str:
-    """Converts a place name or address into map coordinates."""
+    """Converts a place name or address into map coordinates (local NYC index first)."""
+    local_error = None
+    if osm_index.available():
+        local = osm_index.geocode(place_name)
+        if "error" not in local:
+            return json.dumps(local)
+        local_error = local
+    if not _online_fallback():
+        return json.dumps(local_error or {
+            "error": "No local place index found.",
+            "hint": "Run: uv run scripts/build_osm_index.py",
+        })
+    result = _nominatim_geocode(place_name)
+    if local_error and "error" in json.loads(result):
+        return json.dumps(local_error)   # the local suggestions are more useful than a network error
+    return result
+
+
+def _nominatim_geocode(place_name: str) -> str:
+    """Online fallback: any address, but needs the network."""
     try:
         resp = requests.get(
             NOMINATIM_URL,
@@ -157,7 +125,8 @@ def geocode_location(place_name: str) -> str:
     })
 
 
-def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cuisine: str | None= None) -> str:
+def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cuisine: str | None= None,
+                  limit: int = 8) -> str:
     """Find nearby places of one category or cuisine type using OpenStreetMap data."""
     if category not in CATEGORY_TAGS:
         return json.dumps({
@@ -167,6 +136,7 @@ def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cu
 
     radius_m = max(100, min(int(radius_m), 3000))  # keep queries small and fast
     cuisine_filter = ""
+    cuisine_values = None
     if cuisine:
         cuisine_key = cuisine.strip().lower().replace(" ", "_")
         values = CUISINE_ALIASES.get(cuisine_key)
@@ -175,6 +145,7 @@ def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cu
                 "error": f"Unknown cuisine '{cuisine}'.",
                 "hint": f"Use one of: {list(CUISINE_ALIASES)}, or omit cuisine to search all.",
             })
+        cuisine_values = values
         # Matches "italian" and also "italian;pizza", but not "non_italian".
         cuisine_filter = f'["cuisine"~"(^|;)({"|".join(values)})(;|$)"]'
 
@@ -182,6 +153,16 @@ def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cu
     tag_pairs = CATEGORY_TAGS[category]
     if isinstance(tag_pairs, tuple):
         tag_pairs = [tag_pairs]
+
+    # Local index first: instant, repeatable, no network.
+    if osm_index.available():
+        local = osm_index.search(lat, lon, radius_m, tag_pairs, cuisine_values, limit=limit)
+        return _places_payload(category, local, radius_m, cuisine, "osm_local", limit)
+    if not _online_fallback():
+        return json.dumps({
+            "error": "No local place index found.",
+            "hint": "Run: uv run scripts/build_osm_index.py",
+        })
 
     # One line per tag; Overpass returns the union of all of them.
     tag_lines = "\n".join(
@@ -195,14 +176,33 @@ def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cu
         );
         out center tags 60;
     """
-    try:
-        resp = requests.post(OVERPASS_URL, data={"data": query}, headers=HEADERS, timeout=25)
-        resp.raise_for_status()
-        elements = resp.json().get("elements", [])
-    except (requests.RequestException, ValueError) as e:
+    elements = []
+    errors = []
+    successful_server = None
+
+    for url in OVERPASS_URLS:
+        try:
+            resp = requests.post(
+                url,
+                data={"data": query},
+                headers=HEADERS,
+                timeout=15,
+            )
+            resp.raise_for_status()
+            elements = resp.json().get("elements", [])
+            successful_server = url
+            break
+
+        except (requests.RequestException, ValueError) as e:
+            errors.append(f"{url}: {type(e).__name__}: {e}")
+            continue
+
+    if successful_server is None:
         return json.dumps({
-            "error": f"Place search failed: {e}",
-            "hint": "Retry again by usinga smaller radius_m.",
+            "error": "All restaurant search providers are temporarily unavailable.",
+            "provider_errors": errors,
+            "retryable": False,
+            "hint": "Do not retry the same search. Explain that restaurant data is temporarily unavailable."
         })
 
     places = []
@@ -230,6 +230,11 @@ def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cu
         "capacity": tags.get("capacity"),
         "kind": tags.get("amenity") or tags.get("shop") or tags.get("leisure") or tags.get("office"),
      })
+    return _places_payload(category, places, radius_m, cuisine, "overpass", limit)
+
+
+def _places_payload(category, places, radius_m, cuisine, source, limit: int = 8) -> str:
+    """Shared by the local index and Overpass so the model always sees the same shape."""
     if not places:
         extra = f" with cuisine '{cuisine}'" if cuisine else ""
         return json.dumps({
@@ -240,8 +245,8 @@ def search_places(lat: float, lon: float, category: str, radius_m: int = 800, cu
 
     places.sort(key=lambda p: p["distance_m"])
     # Drop empty fields and cap the list so the model gets a short, clean result.
-    trimmed = [{k: v for k, v in p.items() if v is not None} for p in places[:8]]
-    return json.dumps({"category": category, "count": len(trimmed), "places": trimmed})
+    trimmed = [{k: v for k, v in p.items() if v is not None} for p in places[:limit]]
+    return json.dumps({"category": category, "count": len(trimmed), "source": source, "places": trimmed})
 
 def get_weather(location: str) -> str:
     """Get the current weather for a location."""
@@ -273,148 +278,37 @@ def get_weather(location: str) -> str:
         "wind_mph": current["wind_speed_10m"],
     })
 
-def _to_int(value, default):
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
-
-
-def _normalize_occasions(occasions):
-    """Converts the ocassions into LIST format"""
-    if isinstance(occasions, str):
-        occasions = [occasions]
-    if not isinstance(occasions, list) or not occasions:
-        return None, "occasions must be a non-empty list."
-    cleaned = [str(o).strip().lower().replace(" ", "_").replace("-", "_") for o in occasions]
-    bad = [o for o in cleaned if o not in OCCASION_PROFILES]
-    if bad:
-        return None, f"Unknown occasion(s): {bad}."
-    return cleaned, None
-
-
-def _build_profile(occasions, party_size, duration_hours, is_rainy):
-    """Merge one or more occasions into a single weighted profile."""
-    criteria, kinds, categories = {}, set(), []
-    for occ in occasions:
-        p = OCCASION_PROFILES[occ]
-        for name, weight in p["criteria"].items():
-            criteria[name] = max(criteria.get(name, 0), weight)  # compound occasions: keep the stronger weight
-        kinds |= set(p["kinds"])
-        for category in p["categories"]:
-            if category in CATEGORY_TAGS and category not in categories:  # only suggest categories search_places supports
-                categories.append(category)
-
-    rainy = bool(is_rainy) or "rainy_day" in occasions
-    if party_size >= 5:
-        criteria["large_party"] = max(criteria.get("large_party", 0), 4)
-    if duration_hours >= 1.5 and "wifi" in criteria:
-        criteria["wifi"] += 1  # long sessions care more about Wi-Fi
-    if rainy:
-        criteria.pop("outdoor_seating", None)
-        criteria["indoor"] = max(criteria.get("indoor", 0), 3)
-
-    return {
-        "occasions": occasions,
-        "party_size": party_size,
-        "duration_hours": duration_hours,
-        "rainy": rainy,
-        "criteria": criteria,
-        "kinds": sorted(kinds),
-        "suggested_categories": categories,
-        "max_walk_m": 500 if rainy else 800,
-    }
-
-
-def _eval_criterion(name, place, profile):
-    """True = met, False = not met, None = unknown (the data is missing)."""
-    if name == "kind_fits":
-        kind = place.get("kind")
-        return None if kind is None else kind in profile["kinds"]
-    if name == "walkable":
-        d = place.get("distance_m")
-        return None if d is None else d <= profile["max_walk_m"]
-    if name == "wifi":
-        v = place.get("internet_access")
-        return None if v is None else v in ("wlan", "yes", "wired")
-    if name == "outdoor_seating":
-        v = place.get("outdoor_seating")
-        return None if v is None else v == "yes"
-    if name == "indoor":
-        kind = place.get("kind")
-        return None if kind is None else kind not in ("park", "garden")
-    if name == "wheelchair":
-        v = place.get("wheelchair")
-        return None if v is None else v == "yes"
-    if name == "large_party":
-        cap = _to_int(place.get("capacity"), None)
-        return None if cap is None else cap >= profile["party_size"]
-    if name == "reservations":
-        v = place.get("reservation")
-        if v is None:
-            return None
-        return v in ("yes", "required", "recommended")
-    return None
-
 def get_occasion_profile(occasions, party_size: int = 2, duration_hours: float = 2, is_rainy: bool = False) -> str:
     """Translate an occasion into weighted place criteria and suggested search categories."""
-    occs, err = _normalize_occasions(occasions)
+    occs, err = occasion_profiles.normalize_occasions(occasions)
     if err:
-        return json.dumps({"error": err, "hint": f"Valid occasions: {list(OCCASION_PROFILES)}"})
-    profile = _build_profile(occs, _to_int(party_size, 2), float(duration_hours or 2), is_rainy)
+        return json.dumps({"error": err, "hint": f"Valid occasions: {list(occasion_profiles.occasions())}"})
+    profile = occasion_profiles.build_profile(occs, _to_int(party_size, 2), float(duration_hours or 2), is_rainy)
     profile["criteria"] = {
-        name: {"weight": w, "meaning": CRITERION_HELP[name]} for name, w in profile["criteria"].items()
+        name: {"weight": w, "meaning": occasion_profiles.meaning(name)} for name, w in profile["criteria"].items()
     }
     return json.dumps(profile)
-
 
 
 def score_places_for_occasion(places, occasions, party_size: int = 2, duration_hours: float = 2,
                               is_rainy: bool = False) -> str:
     """Score places from search_places (0-100) for an occasion and rank them."""
-    occs, err = _normalize_occasions(occasions)
+    occs, err = occasion_profiles.normalize_occasions(occasions)
     if err:
-        return json.dumps({"error": err, "hint": f"Valid occasions: {list(OCCASION_PROFILES)}"})
+        return json.dumps({"error": err, "hint": f"Valid occasions: {list(occasion_profiles.occasions())}"})
     if not isinstance(places, list) or not places or not all(isinstance(p, dict) for p in places):
         return json.dumps({"error": "places must be a non-empty list of place objects.",
                            "hint": "Pass the places returned by search_places."})
-
-    profile = _build_profile(occs, _to_int(party_size, 2), float(duration_hours or 2), is_rainy)
-    total_weight = sum(profile["criteria"].values())
-
-    results = []
-    for place in places:
-        points, known_weight = 0.0, 0
-        matched, missed, unknown = [], [], []
-        for name, weight in profile["criteria"].items():
-            outcome = _eval_criterion(name, place, profile)
-            if outcome is None:
-                unknown.append(name)
-                points += 0.5 * weight          # unknown data counts as half credit
-            elif outcome:
-                matched.append(name)
-                points += weight
-                known_weight += weight
-            else:
-                missed.append(name)
-                known_weight += weight
-        results.append({
-            "name": place.get("name", "(unnamed)"),
-            "score": round(100 * points / total_weight),
-            "confidence": round(known_weight / total_weight, 2),  # share of criteria we had data for
-            "matched": matched,
-            "missed": missed,
-            "unknown": unknown,
-            "distance_m": place.get("distance_m"),
-        })
-
-    results.sort(key=lambda r: (-r["score"], -r["confidence"], r["distance_m"] or 0))
+    profile = occasion_profiles.build_profile(occs, _to_int(party_size, 2), float(duration_hours or 2), is_rainy)
+    results = [{k: r[k] for k in ("name", "score", "confidence", "matched", "missed", "unknown", "distance_m")}
+               for r in occasion_profiles.score_places(places, profile)]
     return json.dumps({
         "occasions": occs,
         "rainy": profile["rainy"],
         "note": "score = matched weight + half credit for unknown criteria, out of 100. Low confidence means little data.",
         "ranked": results[:8],
     })
+
 
 # What the model sees: the "set notes" in the screenplay.
 TOOLS = [

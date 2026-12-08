@@ -1,0 +1,23 @@
+{
+  "places": 18639,
+  "matched": 13268,
+  "matched_pct": 71.2,
+  "by_confidence": {
+    "high": 12954,
+    "medium": 314
+  },
+  "by_method": {
+    "phone": 5574,
+    "address": 3455,
+    "name+distance": 4105,
+    "near+name": 134
+  },
+  "grades_of_matched": {
+    "A": 10902,
+    "ungraded": 1166,
+    "C": 278,
+    "B": 922
+  },
+  "records": 31486,
+  "records_used": 13268
+}

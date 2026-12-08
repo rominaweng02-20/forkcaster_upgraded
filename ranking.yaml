@@ -1,0 +1,33 @@
+# Points added to a place's ranking score (the fit score runs 0-100). Edit freely; no code change.
+# Hard rules (closed at the requested time, cannot meet a dietary need, closed by the health
+# department) are not here: they remove a place, they do not just move it. Health grades are in
+# skills/inspection-check/policy.yaml.
+
+hours:
+  open: 10
+  closes_during_visit: -15
+  unknown: -5
+
+diet:
+  confirmed: 8
+  menu: 6                   # the restaurant's own website mentions it (a lead, not a guarantee)
+  limited: 3
+  inferred: 3
+  unknown: -5
+
+group:
+  favorite_cuisine: 5       # the cuisine is a favorite of someone in the group
+  liked_before: 5           # someone gave this place positive feedback before
+
+outdoor_requested:          # only when the user asked for outdoor seating
+  confirmed: 15
+  website_mention: 8
+
+large_group:                # only for parties of 6 or more
+  website_mention: 6        # the website mentions private dining or large groups
+
+taste:                      # only when someone in the group has rated places before (skills/taste-match/taste.yaml)
+  weight: 12                # points at the strongest guess; a guess runs from -1 (dislike) to +1 (love)
+
+vibe:                       # the website describes the vibe that suits the occasion (see skills/menu-evidence/evidence.yaml)
+  website_mention: 4

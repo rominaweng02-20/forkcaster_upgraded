@@ -3,3 +3,12 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
+data/*.pbf
+.pytest_cache/
+data/yelp/
+data/*.zip
+data/DOHMH*.csv
+data/*.csv
+data/*.tmp*
+*.db
+memory/

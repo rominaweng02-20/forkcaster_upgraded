@@ -1,0 +1,62 @@
+{
+  "restaurants": {
+    "count": 8024,
+    "opening_hours": 49.4,
+    "cuisine": 79.9,
+    "wheelchair": 12.8,
+    "outdoor_seating": 16.9,
+    "internet_access": 1.9,
+    "reservation": 7.1,
+    "capacity": 0.3,
+    "diet": 9.8,
+    "website": 50.5
+  },
+  "cafes": {
+    "count": 2668,
+    "opening_hours": 54.9,
+    "cuisine": 62.6,
+    "wheelchair": 17.3,
+    "outdoor_seating": 30.1,
+    "internet_access": 16.8,
+    "reservation": 1.8,
+    "capacity": 0.3,
+    "diet": 7.2,
+    "website": 49.8
+  },
+  "bars_pubs": {
+    "count": 1877,
+    "opening_hours": 51.9,
+    "cuisine": 24.5,
+    "wheelchair": 15.6,
+    "outdoor_seating": 24.3,
+    "internet_access": 4.2,
+    "reservation": 4.8,
+    "capacity": 0.3,
+    "diet": 1.7,
+    "website": 51.9
+  },
+  "bakeries": {
+    "count": 721,
+    "opening_hours": 37.2,
+    "cuisine": 16.8,
+    "wheelchair": 11.1,
+    "outdoor_seating": 6.9,
+    "internet_access": 2.5,
+    "reservation": 0.3,
+    "capacity": 0.3,
+    "diet": 3.9,
+    "website": 30.0
+  },
+  "all_places": {
+    "count": 21841,
+    "opening_hours": 47.3,
+    "cuisine": 61.0,
+    "wheelchair": 12.9,
+    "outdoor_seating": 16.0,
+    "internet_access": 5.7,
+    "reservation": 3.4,
+    "capacity": 0.4,
+    "diet": 7.5,
+    "website": 47.5
+  }
+}
