@@ -80,24 +80,12 @@ message ─► memory retrieval ─► gatekeeper (router)
 - **RunContext / state:** a `RunState` object is passed to tools through `RunContextWrapper` and is hidden from the model. Files: `skill_runtime.py`, `skills.py`, `llm_agents.py`.
 - **Dynamic instructions:** agent instructions are functions built for each run from the scout's jobs and the skill catalog, or from the shown places and the group. File: `llm_agents.py`.
 
-## Run locally
-
-```bash
-uv sync
-# data builders (inputs go in data/: an OSM New York State .osm.pbf, the DOHMH inspection CSV, the Dining Out NYC CSV)
-uv run scripts/build_osm_index.py
-python3 scripts/build_inspections.py
-python3 scripts/build_outdoor.py
-gcloud auth application-default login          # the model runs on Vertex AI
-uv run python app.py                           # http://127.0.0.1:8000
-uv run pytest
-```
 
 ## Data and attribution
 
-- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Map tiles from OpenStreetMap.
-- Health grades: [NYC Open Data](https://opendata.cityofnewyork.us/), DOHMH Restaurant Inspection Results.
-- Outdoor seating: OpenStreetMap tags plus [NYC Open Data](https://opendata.cityofnewyork.us/), [Dining Out NYC Locations](https://data.cityofnewyork.us/d/fpeh-f7ci).
+- Map data © [OpenStreetMap](https://www.openstreetmap.org) contributors (ODbL). Map tiles from OpenStreetMap.
+- Health grades: [NYC Open Data](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data), DOHMH Restaurant Inspection Results.
+- Outdoor seating: OpenStreetMap tags plus [NYC Open Data: Dining Out NYC Locations](https://data.cityofnewyork.us/Transportation/Dining-Out-NYC-Locations/fpeh-f7ci/about_data).
 - Menu and vibe evidence: each restaurant's own website, read at planning time.
 - Online fallback when the local index has no match: Nominatim (place names) and the Overpass API (nearby places), both OpenStreetMap services. Set `FORKCASTER_ONLINE_FALLBACK=0` to turn it off.
 - Map display: [Leaflet](https://leafletjs.com/) (BSD-2-Clause), loaded from jsDelivr.
