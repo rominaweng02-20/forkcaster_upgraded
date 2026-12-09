@@ -5,6 +5,7 @@ As someone who absolutely loves sharing a meal with others but has consistently 
 
 
 Design: 
+
 User/ Frontend: a user can send in requests, see displayed restaurants, and select or build profiles
 
 Clarifying questions are asked by our Planner when the neighborhood or time is missing, the party size is unknown, or the request is too vague. The agent retrieves memory before enabling our Gatekeeper Agent. 
@@ -19,15 +20,15 @@ When the requests involve "Planning", the Planner code will start up to three sp
 - Atmosphere Scout: does an occasion and ambiance scoring and also uses the New York City Outdoor Seating Data
 - Logistics Scout: investigates opening hours, health inspection grades by looking at OSM data and NYC Restaurant Inspections data
 
-Each scout will return with findings to the orchestrator which will combine them together using a deterministic ranking code to select candidates for restaurant recommendations. 
+Each scout will return with findings to an orchestrator which will combine them together using a deterministic ranking code to select candidates for restaurant recommendations. 
 
-For the top-ranked places (up to 16 with a website), our agent uses a menu-evidence skill for Phase 2 of research, to understand and investigate further the website of restaurants for menu details, group seating, dietary restrictions, etc. 
+For the top-ranked places, our agent uses a menu-evidence skill for Phase 2 of research, to understand and investigate further the website of restaurants for menu details, group seating, dietary restrictions, etc. 
 
 After ranking and website research, the code critic will evaluate the available evidence. 
 
 The writer agent develops the recommendations by including a reasoning per each restaurant suggested and the reviewer (critic) agent will evaluate the generated response, checking against hard constraints or identify any unsupported claims and ask for exactly one rewrite from the Writer. 
 
-Finally we have Code-Based output guards that check any health claims, cuisine mismatches, style objections and repeated wording. 
+Finally we have Code-Based output guards that checks any health claims, cuisine mismatches, style objections and repeated wording. 
 
 
 Data Sources (Used by Agents):
@@ -39,13 +40,13 @@ Open Street Map Data: nyc_places.sqlite, reading in restaurant and location info
 Additionally: 
 - Restaurant Websites: code fetches and caches restaurant websites (up to 16) for the scouts to read for additional insight
 - Ratings SQLite & Profile Database: reads in previous ratings per profile and any additional feedback. The user can write new ratings and notes which will be saved across sessions to be retrieved in the future.
-- Profile Memory Folders: contains their dietary preferences, tastes, and any additional historical feedback. It is extracted from memories
+- Profile Memory Folders: contains their dietary preferences, tastes, and any additional historical feedback.
 
 
 Evaluation: 
 To check the agent against the user story, I first make sure that the recommendations are correct using deterministic pytest checks that cover guards, hours, dietary, taste logic, planner execution, and memory. I would like to use ratings and user feedback as gold labels to check that the recommendations are "good", but with not enough ratings, this was not built yet. 
 
-If we wanted to source sample tests to judge the behavior of the agent, I'd try to source them from past user requests or manually find insight about specific places where we know the right answer, using those checks to determine whether insights pass or fail. To evaluate a "good recommendation", we can build a gold label using additional data on ratings and feedback to keep fine-tuning "good recommendations".
+If we wanted to source sample tests to judge the behavior of the agent, I'd try to source them from past user requests or manually find insight about specific places where we know the right answer, using those checks to determine whether insights pass or fail. To evaluate a "good recommendation", we can build a gold label using additional data on ratings and feedback to keep fine-tuning "good personalized recommendations".
 
 Token cost:
 | Plan | Model Requests |
