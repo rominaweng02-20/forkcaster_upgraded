@@ -4,7 +4,6 @@
 
 **Link:** https://forkcaster-v2-708411086094.europe-west1.run.app/
 
-**Video Demo:** 
 
 ## Project description
 
