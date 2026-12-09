@@ -867,15 +867,29 @@
     }
 
     async function loadProfiles() {
-        try {
-            allProfiles = (await readJson(await fetch("/profiles"))).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.profile_id.localeCompare(b.profile_id));   // oldest first
+        // A cold Cloud Run instance can take a while to wake, so retry quietly before giving up.
+        // Until the first answer arrives the page says it is loading, never "no profiles".
+        const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        let lastError = null;
+        for (let attempt = 0; attempt < 8; attempt++) {
+            try {
+                allProfiles = (await readJson(await fetch("/profiles"))).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.profile_id.localeCompare(b.profile_id));   // oldest first
+                lastError = null;
+                break;
+            } catch (error) {
+                lastError = error;
+                setStatus($("profile-status"), "Waking up the server, one moment...", false);
+                await pause(Math.min(1500 * (attempt + 1), 6000));
+            }
+        }
+        if (lastError) {
+            allProfiles = [];
+            setStatus($("profile-status"), `Could not load profiles: ${lastError.message}`, true);
+        } else {
             assignLooks(allProfiles);
             if (meId && !allProfiles.some(p => p.profile_id === meId)) { meId = null; }
             friendIds = new Set([...friendIds].filter(id => allProfiles.some(p => p.profile_id === id) && id !== meId));
             setStatus($("profile-status"), "");
-        } catch (error) {
-            allProfiles = [];
-            setStatus($("profile-status"), `Could not load profiles: ${error.message}`, true);
         }
         renderProfiles();
     }

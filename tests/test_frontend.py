@@ -244,5 +244,11 @@ def test_an_unknown_name_gets_a_create_profile_button_that_opens_the_friend_edit
 
 
 def test_profiles_are_listed_oldest_first():
-    block = HTML[HTML.index("async function loadProfiles"):HTML.index("async function loadProfiles") + 500]
+    block = HTML[HTML.index("async function loadProfiles"):HTML.index("async function loadProfiles") + 1500]
     assert ".sort(" in block and "created_at" in block
+
+
+def test_profiles_are_retried_while_the_server_wakes_up():
+    html = open("index.html", encoding="utf-8").read()
+    body = html[html.index("async function loadProfiles"):html.index("function openEditor")]
+    assert "Waking up the server" in body and "for (let attempt" in body

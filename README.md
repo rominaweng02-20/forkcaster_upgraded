@@ -15,7 +15,7 @@
 
 ## Tasks: three things for the grader to try
 
-Start on the home page. Under **Who are you?** click **This is me** on a saved demo profile, or build out your own profile, then click **Start planning**. Leave **Who's joining you?** unticked for now. You can add a saved profile to your table at any time, either by ticking them under **Who's joining you?** or by typing it, for example `I'm dining with Jude`.
+Start on the home page, give it a minute or two to load in the saved profiles. Under **Who are you?** click **This is me** on a saved demo profile, or build out your own profile, then click **Start planning**. Leave **Who's joining you?** unticked for now. You can add a saved profile to your table at any time, either by ticking them under **Who's joining you?** or by typing it, for example `I'm dining with Jude`.
 
 ### Task 1: Plan a dinner, add a dining companion, then rate a place
 
